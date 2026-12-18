@@ -1,12 +1,12 @@
 # 女频短篇创作工作流
 
-**2026-12-17 · 回稿 17 后的叠梗版，待作者验证**
+**导语工作流 · 2026-12-18 交接**　最新主提示词为 12 月 17 日晚的三行修订稿 [7d257b1](https://github.com/sf6428hav-lang/short-fiction-workflows/commit/7d257b170187cd01a5977962c326ff8af90a5196)，尚无改后实测结果。
 
-[下载 Gemini 三件套 ZIP](daoyu/tests/2026-12-17/Gemini_回稿17后_叠梗版.zip) · [三份 TXT](daoyu/Gemini测试/今日用/) · [最新交接](daoyu/README.md) · [核对清单](daoyu/导语工作流全量核对清单.md)
+[最新主提示词 TXT](daoyu/Gemini测试/今日用/导语迭代主提示词_以V6.8为底稿_LangGPT.txt) · [当前三份 TXT](daoyu/Gemini测试/今日用/) · [给接手 AI 的交接文档](daoyu/README.md)
 
-解压后把三个 TXT 和一条对标导语发到同一 Gemini 窗口。交接文档、旧版、整仓库都不用发给 Gemini。
+已有上一版的两份库，只需换主提示词。首次使用取上方三份 TXT，和一条对标导语发到同一 Gemini 窗口，一次交拆解与五版。旧 ZIP 里的主提示词早于这次修订。
 
-给接手的 GPT 或 Codex：请先读 daoyu/README.md 顶部的本轮交接和全量核对清单。等作者提供 Gemini 新回稿再对照。不要代跑测试或擅改提示词和知识库。
+接手请先读交接顶部的三次提交和[改前五篇回稿与作者反馈](daoyu/tests/2026-12-17/叠梗版_出售记忆_回稿与反馈.md)。先按作者本轮要求工作，勿把历史回稿当成最新实测，也不用把交接和回稿上传给 Gemini。
 
 ## 以前的交接｜V6.13
 
