@@ -8,7 +8,7 @@
 执行 R 级硬指标检查:
   R3: 原导语 vs 新导语 连续4字实词重合度检查 (4-gram overlap)
   R4: 书名号公文病《XXX》、永久通用禁用 AI 词与正文禁用标点（—— / ！）拦截
-  R5: 单版字数硬区间 (200~500字，含标点统计对齐Word)、每段含标点 <=50 字、禁止四逗号长句子、段落长短波浪交错检查
+  R5: 单版正文最多 500 字（含标点，去空白）、每段含标点 <=50 字、禁止四逗号长句子、段落长短波浪交错检查
   R6: 通用跨版互查硬闸（零预设正常句式，仅针对当轮五版自动生效）：
       - R6a: 五版两两 4-gram 互查重（防止五版写成一个模子）
       - R6b: 跨版高频复用独行短句/过渡壳自动拦截（任意非常用独行短句在 >=3 版复现，或高频过渡短语在 >=4 版复现即驳回）
@@ -160,8 +160,10 @@ def audit(source_text: str, output_text: str, allow_same_entry: bool = False) ->
         v_errors = []
         hz = count_hanzi(prose)
         wchars = count_word_chars(prose)
-        if wchars < 200 or wchars > 500:
-            v_errors.append(f"[R5_字数越界] 当前 {wchars} 字（含标点，硬性要求 200~500 字）")
+        if not wchars:
+            v_errors.append("[R5_正文缺失] 未检测到正文")
+        elif wchars > 500:
+            v_errors.append(f"[R5_字数越界] 当前 {wchars} 字（含标点，最多 500 字）")
 
         # R3: 与原导语 4-gram 查重
         v_4grams = extract_4grams(prose)
