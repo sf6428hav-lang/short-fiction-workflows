@@ -11,7 +11,7 @@ await page.goto(uri);
 for(let m of [0,2]){
 await click('new');await fill('project','复测路径 '+m);await click('create');
 if(m===0){await job('split');await job('dirs');await click('dir:2');await job('one')}else{await click('mode:2');await fill('idea','开门时我比昨天更年轻。');await job('five');await click('pick:4')}
-let s=(await v()).draft;await click('finalize');await job('locks');for(let i=0;i<5;i++)await field('ok'+i).check();await click('confirmLock');await click('go:front');await job('front');await click('nextbody');await job('back');await click('merge');assert((await v()).total.startsWith(s+'\n\n'));pass('全程通过 '+m);
+let s=(await v()).draft;await click('finalize');await job('locks');for(let i=0;i<5;i++)await field('ok'+i).check();await click('confirmLock');await click('go:plan');await job('plan');assert.equal((await v()).plan.length,4);await click('confirmPlan');assert.equal((await v()).planConfirmed,true);await job('front');await click('nextbody');await job('back');await click('merge');assert((await v()).total.startsWith(s+'\n\n'));pass('全程通过 '+m);
 await click('go:front');let q=await field('chapter').inputValue();await fill('chapter','');await click('nextbody');assert.equal((await v()).page,'front');await fill('chapter',q+'非默认改动');await click('savebody');await click('go:back');assert.equal(await a('merge').count(),0);pass('缺章与前文被编辑时阻止混合两稿');
 }
 assert.deepEqual(errors,[])

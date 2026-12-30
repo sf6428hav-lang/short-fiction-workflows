@@ -1,0 +1,36 @@
+name: Supernova preview regression
+
+on:
+  push:
+    branches:
+      - codex/rc1-flow-completion
+    paths:
+      - "dugao/supernova-preview.html"
+      - "dugao/offline-check.cjs"
+      - "dugao/branch-check.cjs"
+      - ".github/workflows/supernova-preview.yml"
+  workflow_dispatch:
+
+jobs:
+  browser-regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Playwright
+        run: npm install --no-save --package-lock=false playwright
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Test full offline workflow
+        working-directory: dugao
+        run: node offline-check.cjs supernova-preview
+      - name: Test alternate workflow branches
+        working-directory: dugao
+        run: node branch-check.cjs supernova-preview
+
+# Regression rerun after desktop settings viewport fix.
