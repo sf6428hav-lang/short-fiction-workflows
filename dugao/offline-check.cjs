@@ -1,3 +1,4 @@
+// Regression target includes the Supernova preview build, not only the RC1 offline page.
 const {chromium}=require('playwright'),url=require('url'),path=require('path'),assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{
 let browser=await chromium.launch(process.env.QABIN?{executablePath:process.env.QABIN}:process.platform==='win32'?{channel:'msedge'}:{});
