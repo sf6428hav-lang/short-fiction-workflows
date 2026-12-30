@@ -1,0 +1,262 @@
+{
+  "entries": {
+    "single": {
+      "name": "单篇对标",
+      "path": [
+        "source",
+        "split",
+        "directions",
+        "plans"
+      ]
+    },
+    "multi": {
+      "name": "多篇叠梗",
+      "path": [
+        "mix",
+        "options"
+      ]
+    },
+    "idea": {
+      "name": "直接脑洞",
+      "path": [
+        "idea",
+        "ideas"
+      ]
+    }
+  },
+  "common": [
+    "locks",
+    "front",
+    "back",
+    "book",
+    "review",
+    "analysis",
+    "improve"
+  ],
+  "nodes": {
+    "source": {
+      "name": "选择例文",
+      "kind": "text",
+      "materials": [
+        1,
+        1
+      ],
+      "local": "materials"
+    },
+    "mix": {
+      "name": "组合例文",
+      "kind": "text",
+      "materials": [
+        2,
+        5
+      ],
+      "local": "materials"
+    },
+    "idea": {
+      "name": "填写脑洞",
+      "kind": "text",
+      "fields": [
+        "脑洞",
+        "情绪",
+        "钩子"
+      ],
+      "local": "fields"
+    },
+    "split": {
+      "name": "单篇拆表",
+      "kind": "text",
+      "inputs": {
+        "例文": "source.text"
+      },
+      "fields": [
+        "核心公式"
+      ]
+    },
+    "directions": {
+      "name": "迭代方向",
+      "kind": "choice",
+      "size": 3,
+      "inputs": {
+        "拆表": "split.text",
+        "公式": "split.fields.核心公式"
+      },
+      "fields": [
+        "作者要求"
+      ]
+    },
+    "plans": {
+      "name": "候选与定稿",
+      "kind": "choice",
+      "size": 5,
+      "sizes": [
+        1,
+        5
+      ],
+      "inputs": {
+        "方向": "directions.text",
+        "附表": "directions.selected.notes",
+        "公式": "split.fields.核心公式"
+      },
+      "fields": [
+        "题材",
+        "场景",
+        "人设",
+        "剧情",
+        "热梗",
+        "脑洞",
+        "其他要求"
+      ]
+    },
+    "options": {
+      "name": "候选与定稿",
+      "kind": "choice",
+      "size": 5,
+      "inputs": {
+        "例文": "mix.text"
+      },
+      "fields": [
+        "作者要求"
+      ]
+    },
+    "ideas": {
+      "name": "候选与定稿",
+      "kind": "choice",
+      "size": 5,
+      "sizes": [
+        1,
+        5
+      ],
+      "inputs": {
+        "创意": "idea.text"
+      },
+      "fields": [
+        "作者要求"
+      ]
+    },
+    "locks": {
+      "name": "写前准备",
+      "kind": "locks",
+      "size": 5,
+      "optional": true,
+      "inputs": {
+        "导语": "$lead.text"
+      },
+      "fields": [
+        "思路",
+        "文风参考"
+      ]
+    },
+    "front": {
+      "name": "卡点前正文",
+      "kind": "chapters",
+      "size": 4,
+      "start": 1,
+      "inputs": {
+        "导语": "$lead.text",
+        "逻辑锁": "locks.text",
+        "思路": "locks.fields.思路",
+        "文风参考": "locks.fields.文风参考"
+      },
+      "prefix": "导语",
+      "fields": [
+        "前文要求"
+      ]
+    },
+    "back": {
+      "name": "卡点后续写",
+      "kind": "chapters",
+      "start": 5,
+      "size": 6,
+      "inputs": {
+        "前文": "front.text",
+        "逻辑锁": "locks.text",
+        "思路": "locks.fields.思路",
+        "文风参考": "locks.fields.文风参考"
+      },
+      "fields": [
+        "续写要求"
+      ]
+    },
+    "book": {
+      "name": "全稿合并",
+      "kind": "text",
+      "inputs": {
+        "前文": "front.text",
+        "后文": "back.text"
+      },
+      "local": "join"
+    },
+    "review": {
+      "name": "审稿",
+      "kind": "text",
+      "inputs": {
+        "全稿": "book.text"
+      },
+      "fields": [
+        "审稿要求"
+      ]
+    },
+    "analysis": {
+      "name": "正文拆解",
+      "kind": "text",
+      "inputs": {
+        "全稿": "book.text"
+      },
+      "fields": [
+        "分析维度"
+      ]
+    },
+    "improve": {
+      "name": "迭代建议",
+      "kind": "text",
+      "inputs": {
+        "全稿": "book.text",
+        "拆解": "analysis.text"
+      },
+      "fields": [
+        "迭代要求"
+      ]
+    }
+  },
+  "dependencies": {
+    "split": [
+      "source"
+    ],
+    "directions": [
+      "split"
+    ],
+    "plans": [
+      "directions"
+    ],
+    "options": [
+      "mix"
+    ],
+    "ideas": [
+      "idea"
+    ],
+    "locks": [
+      "$lead"
+    ],
+    "front": [
+      "$lead",
+      "locks"
+    ],
+    "back": [
+      "front",
+      "locks"
+    ],
+    "book": [
+      "front",
+      "back"
+    ],
+    "review": [
+      "book"
+    ],
+    "analysis": [
+      "book"
+    ],
+    "improve": [
+      "analysis"
+    ]
+  }
+}
