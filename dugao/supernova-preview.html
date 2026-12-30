@@ -44,7 +44,7 @@ const seeds=[
 ['停在六点的钟','奇幻 · 职场','修表人能换回一次说错的话。','我花了半个月工资，请老师傅把指针往回拨一格。\n六点一到，辞职信果然回到了手里。\n坐在经理位置上的人，却成了我。','收回一句话会互换两人的位置']];
 const navs=[['start','导语工坊','book'],['choose','候选与定稿','stack'],['prep','写前准备','lock'],['plan','卡点前架构','chart'],['front','卡点前正文','pen'],['back','卡点后续写','next'],['full','全稿与导出','paper'],['analysis','正文拆解','chart'],['review','审稿','check'],['detect','检测','eye'],['polish','精准去痕','star'],['history','任务历史','history'],['settings','模型与偏好','settings']];
 const modes=['单篇对标','多篇叠梗','直接脑洞'],dim=['题材','场景','人设','剧情','热梗','脑洞'],keys=['核心设定','主角底线','反派动机','信息差','伏笔与证据'];
-const blank=(name='退潮邮局')=>({name,page:'start',mode:0,picks:[0],peek:0,idea:'',mood:'悬疑转亲情',hook:'身份错位',req:'',formula:'',anal:null,dirs:[],di:0,tags:[2,3,4],carry:true,cands:[],pick:-1,draft:'',lead:'',thought:'',style:-1,locks:[],versions:[],lock:0,plan:[],pi:0,planText:'',planConfirmed:false,planLock:0,planInputs:null,front:[],fi:0,back:[],bi:0,after:'',total:'',src:'',report:null,tips:'',work:{},model:'本地样例',temp:'0.7',target1:'4500',target2:'6000',fail:false});
+const blank=(name='退潮邮局')=>({name,page:'start',mode:0,picks:[0],peek:0,idea:'',mood:'悬疑转亲情',hook:'身份错位',req:'',formula:'',anal:null,dirs:[],di:0,tags:[2,3,4],carry:true,cands:[],pick:-1,draft:'',lead:'',thought:'',style:-1,locks:[],versions:[],lock:0,plan:[],pi:0,planText:'',planConfirmed:false,planLock:0,planInputs:null,planSource:null,front:[],fi:0,back:[],bi:0,after:'',total:'',src:'',report:null,tips:'',work:{},model:'本地样例',temp:'0.7',target1:'4500',target2:'6000',fail:false});
 let root,key='dugao-offline-1230-v1',p,project,mem=false,active=null;
 function init(){try{root=JSON.parse(localStorage.getItem(key))}catch{}if(!root?.list)root={list:[{state:blank(),jobs:[]}],selected:0,books:copy(seeds)};
 if(!root.config)root.config={
@@ -114,14 +114,14 @@ return [
 ]}
 function planPage(){
 if(!p.lead)return empty('请先确认导语。','choose','返回选稿');
-const valid=planOK();
+const valid=planOK(),sourceValid=!!p.planSource&&JSON.stringify(p.planSource)===JSON.stringify(planSnapshot());
 let chaptersHtml=p.plan.map((s,i)=>'<label><span>第 '+(i+1)+' 章 · 架构草案</span><textarea rows="7" data-f="plan'+i+'">'+esc(s)+'</textarea></label>').join('');
 return '<section class="panel stack block"><div class="bar"><h2>卡点前剧情架构</h2>'+P(valid?'已确认 · 锁 v'+p.planLock:'待作者确认')+'</div>'+
 N('这是独立的剧情架构节点。先生成四章结构，再逐章修改并确认；未确认前不能生成卡前正文。')+
 details('本阶段输入：已确认导语、创作思路、文风参考与逻辑锁',read(p.lead)+N('创作思路：'+(p.thought||'未填写'))+rowsLock(current()))+
 '<div class="bar"><b>四章结构</b>'+B('job:plan',p.plan.length?'重新生成架构':'生成卡前架构','primary','chart')+'</div>'+
 chaptersHtml+
-'<div class="bar"><small>'+(valid?'当前架构与上游版本一致。':'逐章核对事件、人物动作、冲突、信息差与章末钩子。')+'</small>'+B('confirmPlan','确认架构，进入卡前正文','primary','next',!p.plan.length||!p.plan.every(s=>s.trim()))+'</div></section>';
+'<div class="bar"><small>'+(valid?'当前架构与上游版本一致。':'逐章核对事件、人物动作、冲突、信息差与章末钩子。')+'</small>'+B('confirmPlan','确认架构，进入卡前正文','primary','next',!p.plan.length||!p.plan.every(s=>s.trim())||!sourceValid)+'</div></section>';
 }
 
 function empty(s,d='start',l='返回导语工坊'){return `<section class="panel stack block"><h2>${s}</h2>${B('go:'+d,l,'primary','next')}</section>`}
@@ -155,7 +155,7 @@ const bodyTexts=[
 function chapters(a,b){return names.slice(a,b).map((t,i)=>{let n=a+i,plan=p.plan[n]||'',handoff=n===4&&p.frontText?'\n【前文承接】'+p.frontText.split('\n').filter(Boolean).at(-1):'';return '第'+(n+1)+'章　'+t+'\n'+(n<4&&plan?'【架构依据】'+plan+'\n':'')+bodyTexts[n]+handoff})}
 function combined(back=false){return back?p.back.join('\n\n'):[p.lead,...p.front].join('\n\n')}
 function planSnapshot(){return {lead:p.lead,thought:p.thought,style:p.style<0?null:root.books[p.style].slice(0,4),lock:p.lock}}
-function planOK(){return !!(p.planConfirmed&&p.plan.length===4&&p.plan.every(s=>s.trim())&&p.planLock===p.lock&&!changedLocks()&&JSON.stringify(p.planInputs)===JSON.stringify(planSnapshot()))}
+function planOK(){return !!(p.planConfirmed&&p.plan.length===4&&p.plan.every(s=>s.trim())&&p.planLock===p.lock&&!changedLocks()&&JSON.stringify(p.planSource)===JSON.stringify(planSnapshot())&&JSON.stringify(p.planInputs)===JSON.stringify(planSnapshot()))}
 function frontOK(){return !!(planOK()&&p.front.length===4&&p.front.every(s=>s.trim())&&p.frontText&&combined()===p.frontText&&p.frontLock===p.lock&&!changedLocks()&&p.frontInputs?.thought===p.thought&&JSON.stringify(p.frontInputs.style)===JSON.stringify(inputs('front').style))}
 function backOK(){return !!(frontOK()&&p.back.length===6&&p.back.every(s=>s.trim())&&p.parent===p.frontText&&p.backLock===p.lock&&p.backText===combined(true))}
 function pub(){return p.frontText+'\n\n'+p.backText}
@@ -203,13 +203,13 @@ function local(k){let a=inputs(k);switch(k){case'split':return split();case'dirs
 const views={start,choose,prep,plan:planPage,front:()=>writer(false),back:()=>writer(true),full,analysis,review:work,polish:work,detect:work,history,settings};
 function remember(j){project.jobs.unshift(j);project.jobs.length=Math.min(project.jobs.length,35);save()}
 function stamp(title,output){remember({title,time:new Date().toLocaleString(),status:'成功',input:{page:p.page},output,state:copy(p),engine:'手动存档'})}
-function resetBody(){Object.assign(p,{plan:[],pi:0,planText:'',planConfirmed:false,planLock:0,planInputs:null,front:[],back:[],fi:0,bi:0,frontText:'',backText:'',total:'',parent:'',mergedFrom:'',frontLock:0,backLock:0})}
+function resetBody(){Object.assign(p,{plan:[],pi:0,planText:'',planConfirmed:false,planLock:0,planInputs:null,planSource:null,front:[],back:[],fi:0,bi:0,frontText:'',backText:'',total:'',parent:'',mergedFrom:'',frontLock:0,backLock:0})}
 function put(k,r){let dest=p.page,to='result';switch(k){
 case'split':p.anal=r;p.formula=r[1][1]+' → 触发选择 → '+r.at(-2)[1];p.dirs=[];break;
 case'dirs':p.dirs=r;p.di=0;p.carry=true;p.tags=[2,3,4];to='directions';break;
 case'one':case'five':p.cands=r;p.pick=0;p.draft=r[0].lead;dest='choose';break;
 case'locks':p.locks=r.map(z=>({s:z.s,origin:p.lead.includes(z.s)?'原文摘录':'新增建议',ok:false}));break;
-case'plan':p.plan=r;p.pi=0;p.planText=r.join('\n\n');p.planConfirmed=false;p.planLock=0;p.planInputs=null;dest='plan';break;
+case'plan':p.plan=r;p.pi=0;p.planText=r.join('\n\n');p.planConfirmed=false;p.planLock=0;p.planInputs=null;p.planSource=planSnapshot();dest='plan';break;
 case'front':p.front=r;p.fi=0;p.frontLock=p.lock;p.frontText=combined();p.back=[];p.bi=0;p.backText='';p.frontInputs=inputs(k);break;
 case'back':p.back=r;p.bi=0;p.parent=p.frontText;p.backText=combined(true);p.backLock=p.lock;break;
 case'analysis':p.report=r;p.analyzed=p.src;p.tips='';break;
@@ -279,8 +279,8 @@ case'dir':p.di=i;p.tags=[2,3,4];break;
 case'pick':candidate().draft=p.draft;p.pick=i;p.draft=candidate().draft??candidate().lead;break;
 case'finalize':if(!p.draft.trim())return tip('导语不能为空。');candidate().draft=p.draft;if(p.draft!==p.lead){if(p.lead)stamp('换稿前快照',p.lead);p.lead=p.draft;p.locks=[];p.versions=[];p.lock=0;p.style=-1;p.thought='';p.after='';resetBody()}p.page='prep';stamp('导语定稿',p.lead);return go('prep');
 case'version':p.locks=p.versions.find(x=>x.id===i).entries.map(s=>({s,origin:'历史版本',ok:false}));break;
-case'confirmLock':if(!p.locks.every(z=>z.s.trim()&&z.ok))return tip('请核对并勾选全部五条设定。');if(!changedLocks())return tip('当前版本已保存。');p.lock=p.versions.length+1;p.versions.push({id:p.lock,entries:p.locks.map(z=>z.s)});p.planConfirmed=false;p.planLock=0;stamp('保存逻辑锁 v'+p.lock,current());tip('已保存 v'+p.lock);break;
-case'confirmPlan':if(p.plan.length!==4||!p.plan.every(s=>s.trim()))return tip('请完成四章架构后再确认。');p.planText=p.plan.join('\n\n');p.planLock=p.lock;p.planInputs=planSnapshot();p.planConfirmed=true;stamp('确认卡前架构',p.planText);return go('front');
+case'confirmLock':if(!p.locks.every(z=>z.s.trim()&&z.ok))return tip('请核对并勾选全部五条设定。');if(!changedLocks())return tip('当前版本已保存。');p.lock=p.versions.length+1;p.versions.push({id:p.lock,entries:p.locks.map(z=>z.s)});p.planConfirmed=false;p.planLock=0;p.planSource=null;stamp('保存逻辑锁 v'+p.lock,current());tip('已保存 v'+p.lock);break;
+case'confirmPlan':if(p.plan.length!==4||!p.plan.every(s=>s.trim()))return tip('请完成四章架构后再确认。');if(JSON.stringify(p.planSource)!==JSON.stringify(planSnapshot()))return tip('导语、思路、文风或逻辑锁已变化，请重新生成架构。');p.planText=p.plan.join('\n\n');p.planLock=p.lock;p.planInputs=planSnapshot();p.planConfirmed=true;stamp('确认卡前架构',p.planText);return go('front');
 case'ch':p[p.page==='back'?'bi':'fi']=i;draw();scroll('result');return;
 case'savebody':return bodySave();
 case'nextbody':return bodySave(true);
