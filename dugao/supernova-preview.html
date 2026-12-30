@@ -42,9 +42,9 @@ const seeds=[
 ['夜班渡轮','悬疑 · 都市','末班船只接不在名单上的乘客。','夜里十一点，船长吩咐我把乘客名单再点一遍。\n名单上有十二个人，船舱里只有十一位。\n可每数一遍，空座位就朝我近了一排。','名单变化会改变乘船资格'],
 ['借来的春天','情感 · 家庭','奶奶把最后一年春天借给了我。','我拿着一袋花种赶回老家。\n院里的桃子已经熟了。\n奶奶在门槛上替我剥桃子皮，问我那三个月够不够用。','时间能借给亲人，借出的人会失去它'],
 ['停在六点的钟','奇幻 · 职场','修表人能换回一次说错的话。','我花了半个月工资，请老师傅把指针往回拨一格。\n六点一到，辞职信果然回到了手里。\n坐在经理位置上的人，却成了我。','收回一句话会互换两人的位置']];
-const navs=[['start','导语工坊','book'],['choose','候选与定稿','stack'],['prep','写前准备','lock'],['front','卡点前正文','pen'],['back','卡点后续写','next'],['full','全稿与导出','paper'],['analysis','正文拆解','chart'],['review','审稿','check'],['detect','检测','eye'],['polish','精准去痕','star'],['history','任务历史','history'],['settings','模型与偏好','settings']];
+const navs=[['start','导语工坊','book'],['choose','候选与定稿','stack'],['prep','写前准备','lock'],['plan','卡点前架构','chart'],['front','卡点前正文','pen'],['back','卡点后续写','next'],['full','全稿与导出','paper'],['analysis','正文拆解','chart'],['review','审稿','check'],['detect','检测','eye'],['polish','精准去痕','star'],['history','任务历史','history'],['settings','模型与偏好','settings']];
 const modes=['单篇对标','多篇叠梗','直接脑洞'],dim=['题材','场景','人设','剧情','热梗','脑洞'],keys=['核心设定','主角底线','反派动机','信息差','伏笔与证据'];
-const blank=(name='退潮邮局')=>({name,page:'start',mode:0,picks:[0],peek:0,idea:'',mood:'悬疑转亲情',hook:'身份错位',req:'',formula:'',anal:null,dirs:[],di:0,tags:[2,3,4],carry:true,cands:[],pick:-1,draft:'',lead:'',thought:'',style:-1,locks:[],versions:[],lock:0,front:[],fi:0,back:[],bi:0,after:'',total:'',src:'',report:null,tips:'',work:{},model:'本地样例',temp:'0.7',target1:'4500',target2:'6000',fail:false});
+const blank=(name='退潮邮局')=>({name,page:'start',mode:0,picks:[0],peek:0,idea:'',mood:'悬疑转亲情',hook:'身份错位',req:'',formula:'',anal:null,dirs:[],di:0,tags:[2,3,4],carry:true,cands:[],pick:-1,draft:'',lead:'',thought:'',style:-1,locks:[],versions:[],lock:0,plan:[],pi:0,planText:'',planConfirmed:false,planLock:0,planInputs:null,front:[],fi:0,back:[],bi:0,after:'',total:'',src:'',report:null,tips:'',work:{},model:'本地样例',temp:'0.7',target1:'4500',target2:'6000',fail:false});
 let root,key='dugao-offline-1230-v1',p,project,mem=false,active=null;
 function init(){try{root=JSON.parse(localStorage.getItem(key))}catch{}if(!root?.list)root={list:[{state:blank(),jobs:[]}],selected:0,books:copy(seeds)};
 if(!root.config)root.config={
@@ -70,10 +70,10 @@ function save(){try{localStorage.setItem(key,JSON.stringify(root))}catch{mem=tru
 let timer;function tip(s){clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3000)}
 function popup(title,h){modal.innerHTML=`<div class="bar"><h2>${esc(title)}</h2>${B('close','','flat','close')}</div><div class="stack block">${h}</div>`;if(!modal.open)modal.showModal()}
 function go(page){if(modal.open)modal.close();document.body.classList.remove('open');p.page=page;save();draw();scrollTo(0,0)}
-function draw(){let page=p.page,n=navs.find(a=>a[0]===page);$('#nav').innerHTML=`<div class="logo"><svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#18695d"/><path d="M21 6L8 28l13-4zM24 13l11 13H24zM7 31l31-3-7 7H13z" fill="#f8f7eb"/><circle cx="32" cy="11" r="4" fill="#f7aa70"/></svg><div><strong>渡稿</strong><span>短篇写作工作台</span></div></div>`+B('new','新建项目','primary','plus')+navs.map(([k,s,i],j)=>([0,2,6,10].includes(j)?`<div class="group">${({0:'构思',2:'写作',6:'分析与校订',10:'工作区'})[j]}</div>`:'')+B('go:'+k,s,'nav '+(k===page?'on':''),i)).join('')+`<div class="grow"></div><div class="sidefoot">${B('projects','我的项目','nav','folder')}</div>`;
+function draw(){let page=p.page,n=navs.find(a=>a[0]===page);$('#nav').innerHTML=`<div class="logo"><svg viewBox="0 0 44 44" width="40" height="40" aria-hidden="true"><rect width="44" height="44" rx="12" fill="#18695d"/><path d="M21 6L8 28l13-4zM24 13l11 13H24zM7 31l31-3-7 7H13z" fill="#f8f7eb"/><circle cx="32" cy="11" r="4" fill="#f7aa70"/></svg><div><strong>渡稿</strong><span>短篇写作工作台</span></div></div>`+B('new','新建项目','primary','plus')+navs.map(([k,s,i],j)=>([0,2,7,11].includes(j)?`<div class="group">${({0:'构思',2:'写作',6:'分析与校订',10:'工作区'})[j]}</div>`:'')+B('go:'+k,s,'nav '+(k===page?'on':''),i)).join('')+`<div class="grow"></div><div class="sidefoot">${B('projects','我的项目','nav','folder')}</div>`;
 $('#top').innerHTML=`<div class="row crumb">${B('side','','flat','menu').replace('type=button','id="hamb" type=button')}${B('projects',p.name,'flat','down')}<span> /　<b>${n[1]}</b></span></div><div class="row">${P('新版流程验收 · 离线模拟')}<span class="saved">${mem?'仅当前页':'已保存到本机'}</span>${B('go:history','任务记录','small flat desktop','history')}</div>`;
 main.innerHTML=`<div class="bar"><div><h1>${n[1]}</h1><p class="sub">${descs[page]}</p></div>${page==='start'?B('add','添加例文','','plus'):''}</div>`+views[page]()+`<div class="foot">新版流程验收预览 · RC1流程逻辑 · 本地虚构样例 · 无模型调用或稿件上传</div>`;save()}
-const descs={start:'从一篇好故事出发，找到下一篇的切口。',choose:'每个方案单独保留拆解表。选定后，只把导语交给写作区。',prep:'核对导语和五条逻辑锁，思路与文风可留空。',front:'第 1–4 章 · 保留悬念，停在证据公开之前。',back:'第 5–10 章 · 沿用已保存前文与同一份逻辑锁。',full:'逐字拼接已保存的正文，可另外修订全稿。',analysis:'独立分析入口 · 可以不经过拆解直接写作。',review:'先核查证据，再决定是否采纳修订。',detect:'仅展示接入边界，稿件不会外发。',polish:'预览局部语言修改，由作者决定是否应用。',history:'查看输入、结果和版本。恢复到新项目，不覆盖当前进度。',settings:'仅保存模拟参数，真实密钥由服务器管理。'};
+const descs={start:'从一篇好故事出发，找到下一篇的切口。',choose:'每个方案单独保留拆解表。选定后，只把导语交给写作区。',prep:'核对导语和五条逻辑锁，思路与文风可留空。',plan:'先形成四章剧情架构，作者逐章修改并确认后才能生成正文。',front:'第 1–4 章 · 保留悬念，停在证据公开之前。',back:'第 5–10 章 · 沿用已保存前文与同一份逻辑锁。',full:'逐字拼接已保存的正文，可另外修订全稿。',analysis:'独立分析入口 · 可以不经过拆解直接写作。',review:'先核查证据，再决定是否采纳修订。',detect:'仅展示接入边界，稿件不会外发。',polish:'预览局部语言修改，由作者决定是否应用。',history:'查看输入、结果和版本。恢复到新项目，不覆盖当前进度。',settings:'仅保存模拟参数，真实密钥由服务器管理。'};
 
 
 function selected(){return p.picks.map(i=>root.books[i])}
@@ -103,6 +103,27 @@ return Array.from({length:n},(_,i)=>{let [title,a,b,c,d,g]=variants[(i+offset)%5
 let lead=(p.mode===2?seed+(/[。？！]$/.test(seed)?'':'。')+'\n':'')+[a,b,c,d].join('\n');
 let rows=[['故事概括',a+c],['特殊设定',b],...dim.map((k,l)=>[k,[g,'退潮中的海镇','我与信件关联人',c,'规则代价',d][l]]),['核心公式',p.mode===0?p.formula:b+' → '+d],['背景','每晚只开放一刻钟的海边档案馆'],['人设关系',a+' 叙述者掌握选择权。'],['五段事件',[a,b,c,'代价落到身边人身上',d].map((x,k)=>(k+1)+'. '+x).join('\n')],['爆发点',c],['钩子',d],['创作输入',seed],['带入条件',dir?dir[0]+' · '+p.tags.map(t=>dim[t]).join('、'):p.mode===2?p.mood+' / '+p.hook:'未带入方向'],['作者要求',p.req||'无']];return {title,lead,rows,rule:b,hook:d}});
 }
+
+function makePlan(){
+const seed=p.lead.split('\n').filter(Boolean).at(-1)||p.lead,lock=current()?.entries||[];
+return [
+'第1章｜开场承接与人物目标\n关键事件：承接导语中的“'+seed+'”。\n人物动作：主角主动核验第一条线索。\n冲突阻力：家人或关键证人拒绝提供完整信息。\n信息差：读者先看到异常，主角尚不知道原因。\n章末钩子：出现一份无法解释的记录。',
+'第2章｜规则落地与第一次代价\n关键事件：用一次实际行动验证核心设定。\n人物动作：主角为取得证据承担明确代价。\n冲突阻力：对手利用规则边界阻止追查。\n信息差：主角只掌握局部证据，读者可形成另一种判断。\n章末钩子：证据指向一个意料之外的人。',
+'第3章｜关系冲突与错误判断\n关键事件：主角与重要关系人正面冲突。\n人物动作：主角依据现有证据作出选择。\n冲突阻力：旧承诺与现实证据相互矛盾。\n信息差：隐藏'+(lock[3]||'关键证词')+'，不提前揭晓最终答案。\n章末钩子：有人试图销毁或替换证据。',
+'第4章｜卡点前爆发与悬念封口\n关键事件：前面线索汇合，但只揭示局部真相。\n人物动作：主角拿到可验证的关键材料。\n冲突阻力：材料的来源仍有一处无法解释。\n信息差：保留'+(lock[4]||'最终证据')+'到卡点后兑现。\n章末钩子：主角发现材料背面还有一行新信息。'
+]}
+function planPage(){
+if(!p.lead)return empty('请先确认导语。','choose','返回选稿');
+const valid=planOK();
+let chaptersHtml=p.plan.map((s,i)=>'<label><span>第 '+(i+1)+' 章 · 架构草案</span><textarea rows="7" data-f="plan'+i+'">'+esc(s)+'</textarea></label>').join('');
+return '<section class="panel stack block"><div class="bar"><h2>卡点前剧情架构</h2>'+P(valid?'已确认 · 锁 v'+p.planLock:'待作者确认')+'</div>'+
+N('这是独立的剧情架构节点。先生成四章结构，再逐章修改并确认；未确认前不能生成卡前正文。')+
+details('本阶段输入：已确认导语、创作思路、文风参考与逻辑锁',read(p.lead)+N('创作思路：'+(p.thought||'未填写'))+rowsLock(current()))+
+'<div class="bar"><b>四章结构</b>'+B('job:plan',p.plan.length?'重新生成架构':'生成卡前架构','primary','chart')+'</div>'+
+chaptersHtml+
+'<div class="bar"><small>'+(valid?'当前架构与上游版本一致。':'逐章核对事件、人物动作、冲突、信息差与章末钩子。')+'</small>'+B('confirmPlan','确认架构，进入卡前正文','primary','next',!p.plan.length||!p.plan.every(s=>s.trim()))+'</div></section>';
+}
+
 function empty(s,d='start',l='返回导语工坊'){return `<section class="panel stack block"><h2>${s}</h2>${B('go:'+d,l,'primary','next')}</section>`}
 function choose(){if(!p.cands.length)return empty('还没有候选导语，先选素材或填写脑洞。');
 let c=p.cands[p.pick];return `<div class="bar block"><div class="row">${p.cands.map((o,i)=>B('pick:'+i,(i+1)+'　'+o.title,i===p.pick?'selected':'')).join('')}</div>${B('go:start','返回选材','flat')}</div><div class="grid block"><section class="panel stack"><div class="bar"><h2>${esc(c.title)}</h2>${P('样例 '+(p.pick+1)+' / '+p.cands.length)}</div>${read(c.lead)}${details('独立迭代表 · 不带入正文',tbl(c.rows),true)}</section><section class="panel stack"><h2>编辑定稿</h2>${N('切换选项会保留各自草稿。静态示例演示输入交接，不推断素材含义。')}${T('draft','定稿导语',p.draft,10,'prose')}<div class="bar"><small>${p.lead?'上次定稿已存档':'确认后进入写前准备'}</small>${B('finalize','确认导语','primary','next')}</div></section></div>`}
@@ -118,7 +139,7 @@ ${details('篇幅目标 · 不计空白',`<div class="twos">${T('target1','前�
 ${p.versions.length?details('历史锁版本 · 载入后重新确认',p.versions.map(v=>`<div class="spaced">${B('version:'+v.id,'载入 v'+v.id,'small')}${rowsLock(v)}</div>`).join('')):''}</section>
 <section class="panel stack"><div class="bar"><h2>五条逻辑锁</h2>${P(p.lock?'已存 v'+p.lock:'待提取')}</div>${N('先核对出处，逐条修改或采纳。只有确认后的版本可带入写作，修改后需重新确认。')}${B('job:locks',p.locks.length?'重新提取建议':'提取逻辑锁',p.locks.length?'':'primary','lock')}
 ${p.locks.map(({s,origin,ok},i)=>`<div class="stack"><div class="line"></div><div class="bar"><b>0${i+1}　${keys[i]}</b>${P(origin,origin==='新增建议'?'warn':'')}</div><textarea rows="2" aria-label="${keys[i]}" data-f="lock${i}">${esc(s)}</textarea>${check('ok'+i,'我确认这条设定',ok)}</div>`).join('')}
-${p.locks.length?`<div class="tools">${B('confirmLock','保存锁版本','','lock')}${B('go:front','进入卡点前','primary','next',changedLocks())}</div><small id="lstatus">${changedLocks()?'有未确认的内容，保存后继续。':'续写将使用 v'+p.lock}</small>`:''}</section></div>`}
+${p.locks.length?`<div class="tools">${B('confirmLock','保存锁版本','','lock')}${B('go:plan','进入卡前架构','primary','next',changedLocks())}</div><small id="lstatus">${changedLocks()?'有未确认的内容，保存后继续。':'续写将使用 v'+p.lock}</small>`:''}</section></div>`}
 const names=['开门以前','缺掉的那行','红线','封口','取件人','原件','借条背面','退回','最后一针','天亮以后'];
 const bodyTexts=[
 '天快黑了，柜台上的铜铃才响。\n我认得站在门口的老人。小时候，他每周四来家里吃一顿面。我妈管他叫老师，我管他叫第二碗。\n他递来一张发黄的存根，示意我去核对借阅记录。',
@@ -131,18 +152,20 @@ const bodyTexts=[
 '我把退件单推了回去。\n「你拿别人的名字来填这一栏，明天她的家人也会坐在这里。」\n老人终于把剩下那半页放到了桌上。',
 '两片纸沿着红线的针孔合在了一起。原签名旁边还有一行小字，笔画稚嫩，最后一横歪到了格子外头。\n「等我长大了，换我来接她。」\n那是我自己写的。',
 '天亮时，老人摘下了门牌。\n我拎着两碗面坐在台阶上，等到海水慢慢退下去。\n远处有人叫了一声我的小名。\n这一回我先应了她。'];
-function chapters(a,b){return names.slice(a,b).map((t,i)=>'第'+(a+i+1)+'章　'+t+'\n'+bodyTexts[a+i])}
+function chapters(a,b){return names.slice(a,b).map((t,i)=>{let n=a+i,plan=p.plan[n]||'',handoff=n===4&&p.frontText?'\n【前文承接】'+p.frontText.split('\n').filter(Boolean).at(-1):'';return '第'+(n+1)+'章　'+t+'\n'+(n<4&&plan?'【架构依据】'+plan+'\n':'')+bodyTexts[n]+handoff})}
 function combined(back=false){return back?p.back.join('\n\n'):[p.lead,...p.front].join('\n\n')}
-function frontOK(){return !!(p.front.length===4&&p.front.every(s=>s.trim())&&p.frontText&&combined()===p.frontText&&p.frontLock===p.lock&&!changedLocks()&&p.frontInputs?.thought===p.thought&&JSON.stringify(p.frontInputs.style)===JSON.stringify(inputs('front').style))}
+function planSnapshot(){return {lead:p.lead,thought:p.thought,style:p.style<0?null:root.books[p.style].slice(0,4),lock:p.lock}}
+function planOK(){return !!(p.planConfirmed&&p.plan.length===4&&p.plan.every(s=>s.trim())&&p.planLock===p.lock&&!changedLocks()&&JSON.stringify(p.planInputs)===JSON.stringify(planSnapshot()))}
+function frontOK(){return !!(planOK()&&p.front.length===4&&p.front.every(s=>s.trim())&&p.frontText&&combined()===p.frontText&&p.frontLock===p.lock&&!changedLocks()&&p.frontInputs?.thought===p.thought&&JSON.stringify(p.frontInputs.style)===JSON.stringify(inputs('front').style))}
 function backOK(){return !!(frontOK()&&p.back.length===6&&p.back.every(s=>s.trim())&&p.parent===p.frontText&&p.backLock===p.lock&&p.backText===combined(true))}
 function pub(){return p.frontText+'\n\n'+p.backText}
 const audit=(arr,stage)=>{let n=len(stage==='front'?combined():combined(true)),goal=Number(stage==='front'?p.target1:p.target2),first=arr.findIndex(s=>/原签名|原始签字/.test(s));return [[stage==='front'?'前半含导语':'后半正文',n+' 字 · '+(n>=goal?'达到最低目标':'低于目标 '+goal+' 字，勿当作合格实稿')],['章节完整',arr.every(s=>s.includes('\n')&&s.split('\n').slice(1).join('').trim())?'已分章，请核对内容':'有空章或缺少标题'],['样例线索检查',stage==='front'?(first<0?'未命中“原签名”，仍需人工检查泄底':'第 '+(first+1)+' 章可能提前揭示'):(first<0?'未见“原签名”，请复核伏笔':'在第 '+(first+5)+' 章找到“原签名”，请核实语义')],['人工复核','主梗是否改变人物决定？谁已知情？卡点前公开了什么？']]};
-function writer(back){let k=back?'back':'front',arr=p[k],idx=p[back?'bi':'fi'],v=current();if(!v||changedLocks())return empty('还没有确认当前逻辑锁。','prep','核对设定');
+function writer(back){let k=back?'back':'front',arr=p[k],idx=p[back?'bi':'fi'],v=current();if(!v||changedLocks())return empty('还没有确认当前逻辑锁。','prep','核对设定');if(!back&&!planOK())return empty('卡前架构尚未生成并确认，或上游输入已变化。','plan','生成并确认卡前架构');
 if(back&&!frontOK())return empty('前文缺失、已修改或写作输入已变化。请先保存匹配的前文。','front','检查前文');
 let stale=arr.length&&(back?p.parent!==p.frontText||p.backLock!==p.lock:p.frontLock!==p.lock||p.frontInputs?.thought!==p.thought||JSON.stringify(p.frontInputs?.style)!==JSON.stringify(inputs('front').style));
 let h=`<section class="panel stack block"><div class="bar"><h2>${back?'前文交接':'写作输入'}</h2>${P('锁 v'+v.id+' · '+(back?'沿用前文':'已确认'))}</div>
 ${details(back?'核对前文原文 · '+len(p.frontText)+' 字':'查看定稿导语',read(back?p.frontText:p.lead),!arr.length)}
-${details('逻辑锁 v'+v.id+' · '+style(),rowsLock(v)+N('创作思路　'+(p.thought||'无')))}
+${details('逻辑锁 v'+v.id+' · '+style(),rowsLock(v)+N('创作思路　'+(p.thought||'无')))}${back?'':details('已确认卡前架构',read(p.planText))}
 ${back?T('after','续写要求（可选）',p.after,2):''}
 ${N('本地短样章用于测试流转。锁、参考与要求按输入存档，离线模板不会按语义改写，也不会凑足字数。')}
 <div class="bar">${B('go:'+(back?'front':'prep'),back?'返回前文':'编辑写作输入')}${B('job:'+k,(arr.length?'重新生成':'生成')+(back?'第 5–10 章':'第 1–4 章'),'primary','star')}</div></section>`;
@@ -159,33 +182,34 @@ const escPlain=x=>x;
 const descTool={review:'审稿检查冲突、设定与钩子，建议需单独采纳。',detect:'未配置外部检测服务，不能生成真实评分。',polish:'检查冗余、重复用词与解释性语句。不会自动替换原稿。'};
 function polish(s){for(let [a,b] of [['我刚点头','我一点头'],['突然',''],['在了一起','在一处'],['立刻',''],['却问','问'],['非常','']])if(s.includes(a))return {reason:'局部措辞示例，比较修改前后的语气。',before:a,after:b};let a=s.trim().split('\n')[0];return {reason:'找不到示范词，可手工调整首句。',before:a,after:a}}
 function work(){let k=p.page,w=p.work[k]||{src:''},r=w.result,det=k==='detect';return `<section class="panel stack block"><div class="bar">${P(det?'外部服务未配置':'原站结果未验证 · 自建模拟',det?'warn':'')}${B('fill','载入当前全稿','small','paper',!p.total)}</div>${N(descTool[k],det)}${T('toolsrc','本次输入副本',w.src,8,'prose')}<div class="bar"><small id="words">${len(w.src)} 字 · 本地处理</small>${B('job:'+k,det?'检测不可用':k==='review'?'开始审稿':'预览去痕','primary','eye',det)}</div></section>`+(!r||w.src!==w.original?'':`<section id="result" class="panel stack block"><h2>修改预览</h2>${N(r.reason)}<h3>原句</h3>${read(r.before)}${T('rewrite','拟替换为（可改）',r.after,3)}<div class="tools">${B('reject','不采用')}${B('apply',w.src===p.total?'应用到全稿':'应用到输入副本','primary','check')}</div><small>仅替换第一次精确匹配的位置。确认前保留原文版本。</small></section>`)}
-const labels={split:'单篇拆表',dirs:'三个迭代方向',one:'生成一案',five:'生成五案',locks:'提取逻辑锁',front:'卡点前生成',back:'卡点后续写',analysis:'正文九维拆解',tips:'迭代建议',review:'审稿',polish:'精准去痕'};
-function inputs(k){let front={lead:p.lead,thought:p.thought,style:p.style<0?null:root.books[p.style].slice(0,4),lock:current(),limits:[p.target1,p.target2]},books=selected().map(b=>({name:b[0],body:b[3]}));
-return ({split:{books},dirs:{books,formula:p.formula,table:p.anal},one:{entry:modes[p.mode],books:p.mode===2?[]:books,idea:p.mode===2?p.idea:'',emotion:p.mode===2?p.mood:'',hook:p.mode===2?p.hook:'',formula:p.mode===0?p.formula:'',direction:p.mode===0&&p.carry?p.dirs[p.di]:null,fields:p.mode===0&&p.carry?p.tags.map(i=>dim[i]):[],values:p.mode===0&&p.carry&&p.anal?p.tags.map(i=>p.anal[i+2]):[],req:p.req,count:k==='one'?1:5},locks:{lead:p.lead},front,back:{...front,front:p.frontText,request:p.after},analysis:{source:p.src},tips:{source:p.src,report:p.report},review:{source:p.work.review?.src},polish:{source:p.work.polish?.src}})[k==='five'?'one':k]}
+const labels={split:'单篇拆表',dirs:'三个迭代方向',one:'生成一案',five:'生成五案',locks:'提取逻辑锁',plan:'卡点前架构',front:'卡点前正文生成',back:'卡点后续写',analysis:'正文九维拆解',tips:'迭代建议',review:'审稿',polish:'精准去痕'};
+function inputs(k){let front={lead:p.lead,thought:p.thought,style:p.style<0?null:root.books[p.style].slice(0,4),lock:current(),limits:[p.target1,p.target2],plan:p.planText,planLock:p.planLock},books=selected().map(b=>({name:b[0],body:b[3]}));
+return ({split:{books},dirs:{books,formula:p.formula,table:p.anal},plan:{lead:p.lead,thought:p.thought,style:front.style,lock:current(),request:p.req},one:{entry:modes[p.mode],books:p.mode===2?[]:books,idea:p.mode===2?p.idea:'',emotion:p.mode===2?p.mood:'',hook:p.mode===2?p.hook:'',formula:p.mode===0?p.formula:'',direction:p.mode===0&&p.carry?p.dirs[p.di]:null,fields:p.mode===0&&p.carry?p.tags.map(i=>dim[i]):[],values:p.mode===0&&p.carry&&p.anal?p.tags.map(i=>p.anal[i+2]):[],req:p.req,count:k==='one'?1:5},locks:{lead:p.lead},front,back:{...front,front:p.frontText,request:p.after},analysis:{source:p.src},tips:{source:p.src,report:p.report},review:{source:p.work.review?.src},polish:{source:p.work.polish?.src}})[k==='five'?'one':k]}
 function history(){return `<section class="panel stack block"><div class="bar"><h2>${esc(p.name)} · ${project.jobs.length} 条记录</h2>${B('checkpoint','保存当前快照','','plus')}</div>${N('本机存储最近 35 条记录。载入时另开项目，旧结果不会再次执行。')}${project.jobs.map((j,i)=>`<div class="stack"><div class="bar"><div class="row"><b>${esc(j.title)}</b>${P(j.status,j.status==='成功'?'':'warn')}<small>${esc(j.time)} · ${esc(j.engine||'离线模拟')}</small></div><div class="tools">${B('restore:'+i,'恢复工作台','small')}${j.status!=='成功'?B('retry:'+i,j.redone?'已重试':'重试','small soft','',j.redone):''}</div></div>${j.note?N(j.note,true):''}${details('查看输入与结果',`<pre>${esc(JSON.stringify({input:j.input,output:j.output,model:j.model,temperature:j.temp},null,2))}</pre>`)}</div>`).join('')||'<p>尚无任务。可以从导语工坊开始，或粘贴一篇正文做拆解。</p>'}</section>`}
 function settings(){
 const c=root.config,tab=c.tab||'nodes',node=c.nodes.find(n=>n.id===c.selectedNode)||c.nodes[0],tabs=[['nodes','独立节点'],['prompts','提示词版本'],['models','模型配置'],['knowledge','知识库'],['mapping','输入输出映射']];
 const tabbar='<div class="tabs">'+tabs.map(([k,t])=>B('cfgTab:'+k,t,tab===k?'active':'')).join('')+'</div>';
 let body='';
 if(tab==='nodes')body=`<div class="bar"><h2>可独立启停的功能节点</h2>${B('cfgAddNode','添加节点','','plus')}</div>${N('节点是可组合的功能模块，不是固定八步流水线。可启停、独立选择模型、知识库和映射。提示词内容默认留空。')}${c.nodes.map((n,i)=>`<div class="panel stack block"><div class="bar"><div class="row"><b>${esc(n.name)}</b>${P(n.id)}</div><div class="row"><label class="check"><input type="checkbox" data-cfg="nodes.${i}.enabled" ${n.enabled?'checked':''}>启用</label>${B('cfgSelect:'+i,'编辑节点',c.selectedNode===n.id?'soft':'small')}</div></div><div class="twos"><label><span>节点名称</span><input data-cfg="nodes.${i}.name" value="${esc(n.name)}"></label><label><span>节点标识</span><input value="${esc(n.id)}" disabled></label></div><div class="row">${P('模型：'+(c.models.find(m=>m.id===n.modelId)?.name||'未配置'))}${P('提示词：'+(n.promptVersion||'未设置'),'warn')}</div></div>`).join('')}`;
-if(tab==='prompts')body=node?`<div class="bar"><h2>提示词版本 · ${esc(node.name)}</h2>${P('独立配置')}</div><label><span>选择编辑节点</span><select data-cfg="selectedNode">${c.nodes.map(n=>`<option value="${esc(n.id)}" ${n.id===node.id?'selected':''}>${esc(n.name)} · ${esc(n.id)}</option>`).join('')}</select></label><div class="twos"><label><span>版本号</span><input data-cfg="promptVersion" value="${esc(node.promptVersion)}" placeholder="作者自行填写，如 v0.1"></label><label><span>关联模型</span><select data-cfg="modelId">${c.models.map(m=>`<option value="${esc(m.id)}" ${m.id===node.modelId?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label></div><label><span>提示词正文</span><textarea rows="10" data-cfg="promptText" placeholder="此处留空。导入或编写经确认的节点提示词；本轮不预置研究提示词。">${esc(node.promptText)}</textarea></label><div class="row">${B('cfgSavePrompt','保存为新版本','primary','check')}</div>${details('已保存版本历史',node.promptVersions.map((v,i)=>`<div class="panel block"><div class="bar"><b>${esc(v.version||'未命名版本')}</b><small>${esc(v.savedAt)}</small>${B('cfgLoadPrompt:'+i,'载入此版本','small')}</div><pre>${esc(v.content)}</pre></div>`).join('')||'<p class="muted">尚无已保存版本。</p>')}`:N('请先添加节点。');
+if(tab==='prompts')body=node?`<div class="bar"><h2>提示词版本 · ${esc(node.name)}</h2>${P('独立配置')}</div><label><span>选择编辑节点</span><select data-cfg="selectedNode">${c.nodes.map(n=>`<option value="${esc(n.id)}" ${n.id===node.id?'selected':''}>${esc(n.name)} · ${esc(n.id)}</option>`).join('')}</select></label><div class="twos"><label><span>版本号</span><input data-cfg="promptVersion" value="${esc(node.promptVersion)}" placeholder="作者自行填写，如 v0.1"></label><label><span>关联模型</span><select data-cfg="modelId">${c.models.map(m=>`<option value="${esc(m.id)}" ${m.id===node.modelId?'selected':''}>${esc(m.name)}</option>`).join('')}</select></label></div><div class="stack"><b>关联知识库</b>${c.knowledge.map(k=>`<label class="check"><input type="checkbox" data-node-kb="${esc(k.id)}" ${node.knowledgeIds.includes(k.id)?'checked':''}>${esc(k.name)} ${P(k.kind)}</label>`).join('')||'<small>尚无知识库，请先添加。</small>'}</div><label><span>提示词正文</span><textarea rows="10" data-cfg="promptText" placeholder="此处留空。导入或编写经确认的节点提示词；本轮不预置研究提示词。">${esc(node.promptText)}</textarea></label><div class="row">${B('cfgSavePrompt','保存为新版本','primary','check')}</div>${details('已保存版本历史',node.promptVersions.map((v,i)=>`<div class="panel block"><div class="bar"><b>${esc(v.version||'未命名版本')}</b><small>${esc(v.savedAt)}</small>${B('cfgLoadPrompt:'+i,'载入此版本','small')}</div><pre>${esc(v.content)}</pre></div>`).join('')||'<p class="muted">尚无已保存版本。</p>')}`:N('请先添加节点。');
 if(tab==='models')body=`<div class="bar"><h2>模型配置档案</h2>${B('cfgAddModel','添加模型档案','','plus')}</div>${N('本轮不连接模型。只记录配置元数据；密钥只填写环境变量名称，绝不保存密钥值。')}${c.models.map((m,i)=>`<div class="panel stack block"><div class="bar"><b>${esc(m.name)}</b>${P(m.provider)}</div><label><span>配置名称</span><input data-cfg="models.${i}.name" value="${esc(m.name)}"></label><label><span>服务商类型</span><input data-cfg="models.${i}.provider" value="${esc(m.provider)}"></label><label><span>API Base URL</span><input data-cfg="models.${i}.apiBase" value="${esc(m.apiBase)}" placeholder="留空：未连接"></label><label><span>模型 ID</span><input data-cfg="models.${i}.modelId" value="${esc(m.modelId)}" placeholder="留空：未配置"></label><label><span>密钥环境变量名（不是密钥）</span><input data-cfg="models.${i}.keyEnv" value="${esc(m.keyEnv)}" placeholder="例如 GEMINI_API_KEY"></label><label class="check"><input type="checkbox" data-cfg="models.${i}.enabled" ${m.enabled?'checked':''}>允许该档案供节点选择</label></div>`).join('')}`;
 if(tab==='knowledge')body=`<div class="bar"><h2>知识库资源</h2>${B('cfgAddKB','添加知识库','','plus')}</div>${N('知识库与提示词独立保存。这里只维护资源登记与启用关系，不虚构检索内容，也不会上传文件。')}${c.knowledge.map((k,i)=>`<div class="panel stack block"><div class="bar"><b>${esc(k.name)}</b>${P(k.kind)}</div><label><span>资源名称</span><input data-cfg="knowledge.${i}.name" value="${esc(k.name)}"></label><label><span>资料来源说明</span><input data-cfg="knowledge.${i}.source" value="${esc(k.source)}"></label><label class="check"><input type="checkbox" data-cfg="knowledge.${i}.enabled" ${k.enabled?'checked':''}>启用该知识库</label></div>`).join('')}`;
 if(tab==='mapping')body=node?`<div class="bar"><h2>节点数据契约 · ${esc(node.name)}</h2>${P('节点独立')}</div><label><span>选择节点</span><select data-cfg="selectedNode">${c.nodes.map(n=>`<option value="${esc(n.id)}" ${n.id===node.id?'selected':''}>${esc(n.name)}</option>`).join('')}</select></label><div class="twos"><label><span>输入映射键</span><textarea rows="4" data-cfg="inputMap">${esc(node.inputMap)}</textarea></label><label><span>输出映射键</span><textarea rows="4" data-cfg="outputMap">${esc(node.outputMap)}</textarea></label></div>${N('映射只描述输入/输出字段，不触发任务，不改变 RC1 后端接口。')}`:N('请先添加节点。');
 return `<section class="panel stack block"><div class="bar"><h2>独立节点配置</h2>${P('本机保存 · 不连模型')}</div>${N('节点、提示词、模型档案、知识库与字段映射彼此独立。配置保存在本机浏览器的项目库之外，不会随单篇/多篇稿件改动而重置。')}${tabbar}${body}<div class="line"></div><h3>离线任务测试设置</h3>${check('fail','下一次生成模拟失败，用于验证历史恢复与重试',p.fail)}${N('任务输入、输出与版本仍按项目分别存档。配置修改不会触发生成。')}${B('go:start','返回工作台','primary')}</section>`;
 }
-function local(k){let a=inputs(k);switch(k){case'split':return split();case'dirs':return copy(branches);case'one':case'five':return makeCandidates(a.count);case'locks':return suggest();case'front':return chapters(0,4);case'back':return chapters(4,10);case'analysis':return analyse(p.src);case'tips':return (p.tips?.startsWith('逐章')?'回看开篇代价，删掉没有改变人物决定的规则说明。':'逐章检查知情人。将答案留到卡点后，前文只保留能二次解读的动作。')+'\n核对原句：'+p.report.chapters.at(-1).quote;case'polish':return polish(a.source);case'review':let v=a.source.trim().split('\n')[0];return {reason:'请检查首句是否有具体动作，章末是否留下未解问题。'+(a.source.includes('红线')?'找到“红线”，建议核对后续回收。':'当前没有预设线索，需人工复核。'),before:v,after:v.includes('海边')?v.replace('海边','退潮后的旧码头'):v.replace(/。$/,'。那时我还不知道代价。')}}}
+function local(k){let a=inputs(k);switch(k){case'split':return split();case'dirs':return copy(branches);case'one':case'five':return makeCandidates(a.count);case'locks':return suggest();case'plan':return makePlan();case'front':return chapters(0,4);case'back':return chapters(4,10);case'analysis':return analyse(p.src);case'tips':return (p.tips?.startsWith('逐章')?'回看开篇代价，删掉没有改变人物决定的规则说明。':'逐章检查知情人。将答案留到卡点后，前文只保留能二次解读的动作。')+'\n核对原句：'+p.report.chapters.at(-1).quote;case'polish':return polish(a.source);case'review':let v=a.source.trim().split('\n')[0];return {reason:'请检查首句是否有具体动作，章末是否留下未解问题。'+(a.source.includes('红线')?'找到“红线”，建议核对后续回收。':'当前没有预设线索，需人工复核。'),before:v,after:v.includes('海边')?v.replace('海边','退潮后的旧码头'):v.replace(/。$/,'。那时我还不知道代价。')}}}
 
 
-const views={start,choose,prep,front:()=>writer(false),back:()=>writer(true),full,analysis,review:work,polish:work,detect:work,history,settings};
+const views={start,choose,prep,plan:planPage,front:()=>writer(false),back:()=>writer(true),full,analysis,review:work,polish:work,detect:work,history,settings};
 function remember(j){project.jobs.unshift(j);project.jobs.length=Math.min(project.jobs.length,35);save()}
 function stamp(title,output){remember({title,time:new Date().toLocaleString(),status:'成功',input:{page:p.page},output,state:copy(p),engine:'手动存档'})}
-function resetBody(){Object.assign(p,{front:[],back:[],fi:0,bi:0,frontText:'',backText:'',total:'',parent:'',mergedFrom:'',frontLock:0,backLock:0})}
+function resetBody(){Object.assign(p,{plan:[],pi:0,planText:'',planConfirmed:false,planLock:0,planInputs:null,front:[],back:[],fi:0,bi:0,frontText:'',backText:'',total:'',parent:'',mergedFrom:'',frontLock:0,backLock:0})}
 function put(k,r){let dest=p.page,to='result';switch(k){
 case'split':p.anal=r;p.formula=r[1][1]+' → 触发选择 → '+r.at(-2)[1];p.dirs=[];break;
 case'dirs':p.dirs=r;p.di=0;p.carry=true;p.tags=[2,3,4];to='directions';break;
 case'one':case'five':p.cands=r;p.pick=0;p.draft=r[0].lead;dest='choose';break;
 case'locks':p.locks=r.map(z=>({s:z.s,origin:p.lead.includes(z.s)?'原文摘录':'新增建议',ok:false}));break;
+case'plan':p.plan=r;p.pi=0;p.planText=r.join('\\n\\n');p.planConfirmed=false;p.planLock=0;p.planInputs=null;dest='plan';break;
 case'front':p.front=r;p.fi=0;p.frontLock=p.lock;p.frontText=combined();p.back=[];p.bi=0;p.backText='';p.frontInputs=inputs(k);break;
 case'back':p.back=r;p.bi=0;p.parent=p.frontText;p.backText=combined(true);p.backLock=p.lock;break;
 case'analysis':p.report=r;p.analyzed=p.src;p.tips='';break;
@@ -197,6 +221,7 @@ if(k==='split')return rows(r)&&r.length===11;
 if(k==='dirs')return Array.isArray(r)&&r.length===3&&r.every(x=>Array.isArray(x)&&x.length===5&&x.every(non));
 if(k==='one'||k==='five')return Array.isArray(r)&&r.length===(k==='one'?1:5)&&new Set(r.map(c=>c.lead)).size===r.length&&r.every(c=>non(c.title)&&non(c.rule)&&non(c.lead)&&rows(c.rows)&&c.rows.length>=14);
 if(k==='locks')return Array.isArray(r)&&r.length===5&&r.every(z=>non(z.s));
+if(k==='plan')return Array.isArray(r)&&r.length===4&&r.every(non)&&new Set(r).size===4;
 if(k==='front'||k==='back')return Array.isArray(r)&&r.length===(k==='front'?4:6)&&r.every((s,i)=>non(s)&&s.startsWith('第'+(i+(k==='front'?1:5))+'章')&&s.split('\n').slice(1).join('').trim());
 if(k==='analysis')return non(r.selling)&&non(r.end)&&r.chapters?.length===analyse(p.src).chapters.length&&r.chapters.every((z,i)=>z.text===analyse(p.src).chapters[i].text&&non(z.quote)&&z.text.includes(z.quote)&&rows(z.rows)&&z.rows.length===9);
 if(k==='tips')return non(r);return non(r.reason)&&non(r.before)&&p.work[k].src.includes(r.before)&&typeof r.after==='string'}
@@ -205,8 +230,9 @@ function need(k){if(['one','five'].includes(k)){if(p.mode===2&&!p.idea.trim())re
 if(k==='dirs'&&!p.formula.trim())return '核心公式不能为空。';
 if(k==='analysis'&&!p.src.trim()||['review','polish'].includes(k)&&!p.work[k]?.src?.trim())return '请先载入或粘贴正文。';
 if(k==='tips'&&p.src!==p.analyzed)return '源文有变动，请重新拆解。';
-if(k==='back'&&!frontOK())return '请先保存完整的前四章。';
-if(k==='front'&&changedLocks())return '请先保存锁版本。'}
+if(k==='plan'&&(!p.lock||changedLocks()))return '请先保存并确认五条逻辑锁。';
+if(k==='front'&&!planOK())return '请先生成并确认卡前架构。';
+if(k==='back'&&!frontOK())return '请先保存完整的前四章。'}
 async function run(k){if(active||!labels[k])return;let note=need(k);if(note)return tip(note);
 let fail=p.fail;p.fail=false;
 let j={title:labels[k],k,status:'运行中',engine:'离线模拟',model:p.model,temp:p.temp,time:new Date().toLocaleString(),input:copy(inputs(k)),state:copy(p)};
@@ -253,7 +279,8 @@ case'dir':p.di=i;p.tags=[2,3,4];break;
 case'pick':candidate().draft=p.draft;p.pick=i;p.draft=candidate().draft??candidate().lead;break;
 case'finalize':if(!p.draft.trim())return tip('导语不能为空。');candidate().draft=p.draft;if(p.draft!==p.lead){if(p.lead)stamp('换稿前快照',p.lead);p.lead=p.draft;p.locks=[];p.versions=[];p.lock=0;p.style=-1;p.thought='';p.after='';resetBody()}p.page='prep';stamp('导语定稿',p.lead);return go('prep');
 case'version':p.locks=p.versions.find(x=>x.id===i).entries.map(s=>({s,origin:'历史版本',ok:false}));break;
-case'confirmLock':if(!p.locks.every(z=>z.s.trim()&&z.ok))return tip('请核对并勾选全部五条设定。');if(!changedLocks())return tip('当前版本已保存。');p.lock=p.versions.length+1;p.versions.push({id:p.lock,entries:p.locks.map(z=>z.s)});stamp('保存逻辑锁 v'+p.lock,current());tip('已保存 v'+p.lock);break;
+case'confirmLock':if(!p.locks.every(z=>z.s.trim()&&z.ok))return tip('请核对并勾选全部五条设定。');if(!changedLocks())return tip('当前版本已保存。');p.lock=p.versions.length+1;p.versions.push({id:p.lock,entries:p.locks.map(z=>z.s)});p.planConfirmed=false;p.planLock=0;stamp('保存逻辑锁 v'+p.lock,current());tip('已保存 v'+p.lock);break;
+case'confirmPlan':if(p.plan.length!==4||!p.plan.every(s=>s.trim()))return tip('请完成四章架构后再确认。');p.planText=p.plan.join('\\n\\n');p.planLock=p.lock;p.planInputs=planSnapshot();p.planConfirmed=true;stamp('确认卡前架构',p.planText);return go('front');
 case'ch':p[p.page==='back'?'bi':'fi']=i;draw();scroll('result');return;
 case'savebody':return bodySave();
 case'nextbody':return bodySave(true);
@@ -269,10 +296,11 @@ case'restore':case'retry':{let j=project.jobs[i];if(cmd==='retry'&&j.redone)retu
 }draw()}
 document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(b&&!b.disabled)click(b.dataset.a)});
 modal.addEventListener('cancel',e=>{e.preventDefault();stop()});
-document.addEventListener('input',e=>{let x=e.target,ck=x.dataset.cfg;if(ck){let parts=ck.split('.'),value=x.type==='checkbox'?x.checked:x.value;if(parts[0]==='selectedNode'){root.config.selectedNode=value;save();draw();return}let target=root.config[parts[0]];if(parts.length===2&&target&&typeof target==='object')target[parts[1]]=value;else if(parts.length===3&&Array.isArray(target)&&target[Number(parts[1])])target[Number(parts[1])][parts[2]]=value;save();return}let k=x.dataset.f;if(!k||modal.contains(x))return;let v=x.value,i=+k.at(-1),refresh=false;
+document.addEventListener('input',e=>{let x=e.target,kb=x.dataset.nodeKb;if(kb){let node=root.config.nodes.find(n=>n.id===root.config.selectedNode);if(node){node.knowledgeIds=node.knowledgeIds||[];node.knowledgeIds=x.checked?[...new Set([...node.knowledgeIds,kb])]:node.knowledgeIds.filter(id=>id!==kb)}save();return}let ck=x.dataset.cfg;if(ck){let parts=ck.split('.'),value=x.type==='checkbox'?x.checked:x.value;if(parts[0]==='selectedNode'){root.config.selectedNode=value;save();draw();return}if(parts.length===1){let node=root.config.nodes.find(n=>n.id===root.config.selectedNode);if(node)node[parts[0]]=value;save();return}let target=root.config[parts[0]];if(parts.length===2&&target&&typeof target==='object')target[parts[1]]=value;else if(parts.length===3&&Array.isArray(target)&&target[Number(parts[1])])target[Number(parts[1])][parts[2]]=value;save();return}let k=x.dataset.f;if(!k||modal.contains(x))return;let v=x.value,i=+k.at(-1),refresh=false;
 if(k.startsWith('tag')){p.tags=x.checked?[...p.tags,i]:p.tags.filter(t=>t!==i)}
 else if(/^lock\d$/.test(k)){Object.assign(p.locks[i],{s:v,origin:'作者修改',ok:false});let box=$('[data-f="ok'+i+'"]');box.checked=false;$('[data-a="go:front"].primary').disabled=true;$('#lstatus').textContent='修改后请再次确认。'}
 else if(/^ok\d$/.test(k)){p.locks[i].ok=x.checked;refresh=true}
+else if(/^plan\d$/.test(k)){p.plan[i]=v;p.planConfirmed=false;p.planLock=0;p.planInputs=null;p.planText=p.plan.join('\\n\\n')}
 else if(k==='chapter'){let b=p.page==='back';p[p.page][b?p.bi:p.fi]=v;$('#audit').innerHTML=tbl(audit(p[p.page],p.page))}
 else if(k==='toolsrc'){let w=p.work[p.page]??={};w.src=v;w.result=null;$('#result')?.remove()}
 else if(k==='rewrite'){p.work[p.page].result.after=v}
