@@ -32,3 +32,5 @@ jobs:
       - name: Test alternate workflow branches
         working-directory: dugao
         run: node branch-check.cjs supernova-preview
+
+# Regression rerun after desktop settings viewport fix.
