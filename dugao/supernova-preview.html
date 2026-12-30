@@ -209,7 +209,7 @@ case'split':p.anal=r;p.formula=r[1][1]+' → 触发选择 → '+r.at(-2)[1];p.di
 case'dirs':p.dirs=r;p.di=0;p.carry=true;p.tags=[2,3,4];to='directions';break;
 case'one':case'five':p.cands=r;p.pick=0;p.draft=r[0].lead;dest='choose';break;
 case'locks':p.locks=r.map(z=>({s:z.s,origin:p.lead.includes(z.s)?'原文摘录':'新增建议',ok:false}));break;
-case'plan':p.plan=r;p.pi=0;p.planText=r.join('\\n\\n');p.planConfirmed=false;p.planLock=0;p.planInputs=null;dest='plan';break;
+case'plan':p.plan=r;p.pi=0;p.planText=r.join('\n\n');p.planConfirmed=false;p.planLock=0;p.planInputs=null;dest='plan';break;
 case'front':p.front=r;p.fi=0;p.frontLock=p.lock;p.frontText=combined();p.back=[];p.bi=0;p.backText='';p.frontInputs=inputs(k);break;
 case'back':p.back=r;p.bi=0;p.parent=p.frontText;p.backText=combined(true);p.backLock=p.lock;break;
 case'analysis':p.report=r;p.analyzed=p.src;p.tips='';break;
@@ -280,7 +280,7 @@ case'pick':candidate().draft=p.draft;p.pick=i;p.draft=candidate().draft??candida
 case'finalize':if(!p.draft.trim())return tip('导语不能为空。');candidate().draft=p.draft;if(p.draft!==p.lead){if(p.lead)stamp('换稿前快照',p.lead);p.lead=p.draft;p.locks=[];p.versions=[];p.lock=0;p.style=-1;p.thought='';p.after='';resetBody()}p.page='prep';stamp('导语定稿',p.lead);return go('prep');
 case'version':p.locks=p.versions.find(x=>x.id===i).entries.map(s=>({s,origin:'历史版本',ok:false}));break;
 case'confirmLock':if(!p.locks.every(z=>z.s.trim()&&z.ok))return tip('请核对并勾选全部五条设定。');if(!changedLocks())return tip('当前版本已保存。');p.lock=p.versions.length+1;p.versions.push({id:p.lock,entries:p.locks.map(z=>z.s)});p.planConfirmed=false;p.planLock=0;stamp('保存逻辑锁 v'+p.lock,current());tip('已保存 v'+p.lock);break;
-case'confirmPlan':if(p.plan.length!==4||!p.plan.every(s=>s.trim()))return tip('请完成四章架构后再确认。');p.planText=p.plan.join('\\n\\n');p.planLock=p.lock;p.planInputs=planSnapshot();p.planConfirmed=true;stamp('确认卡前架构',p.planText);return go('front');
+case'confirmPlan':if(p.plan.length!==4||!p.plan.every(s=>s.trim()))return tip('请完成四章架构后再确认。');p.planText=p.plan.join('\n\n');p.planLock=p.lock;p.planInputs=planSnapshot();p.planConfirmed=true;stamp('确认卡前架构',p.planText);return go('front');
 case'ch':p[p.page==='back'?'bi':'fi']=i;draw();scroll('result');return;
 case'savebody':return bodySave();
 case'nextbody':return bodySave(true);
@@ -300,7 +300,7 @@ document.addEventListener('input',e=>{let x=e.target,kb=x.dataset.nodeKb;if(kb){
 if(k.startsWith('tag')){p.tags=x.checked?[...p.tags,i]:p.tags.filter(t=>t!==i)}
 else if(/^lock\d$/.test(k)){Object.assign(p.locks[i],{s:v,origin:'作者修改',ok:false});let box=$('[data-f="ok'+i+'"]');box.checked=false;$('[data-a="go:front"].primary').disabled=true;$('#lstatus').textContent='修改后请再次确认。'}
 else if(/^ok\d$/.test(k)){p.locks[i].ok=x.checked;refresh=true}
-else if(/^plan\d$/.test(k)){p.plan[i]=v;p.planConfirmed=false;p.planLock=0;p.planInputs=null;p.planText=p.plan.join('\\n\\n')}
+else if(/^plan\d$/.test(k)){p.plan[i]=v;p.planConfirmed=false;p.planLock=0;p.planInputs=null;p.planText=p.plan.join('\n\n')}
 else if(k==='chapter'){let b=p.page==='back';p[p.page][b?p.bi:p.fi]=v;$('#audit').innerHTML=tbl(audit(p[p.page],p.page))}
 else if(k==='toolsrc'){let w=p.work[p.page]??={};w.src=v;w.result=null;$('#result')?.remove()}
 else if(k==='rewrite'){p.work[p.page].result.after=v}
