@@ -1,0 +1,19 @@
+[Unit]
+Description=Dugao standalone HTTPS entry
+After=network.target dugao-workbench.service
+Wants=dugao-workbench.service
+
+[Service]
+Type=simple
+User=dugao
+Group=dugao
+Environment=XDG_DATA_HOME=/opt/dugao/caddy-data
+Environment=XDG_CONFIG_HOME=/opt/dugao/caddy-config
+ExecStart=/usr/bin/caddy run --environ --adapter caddyfile --config /opt/dugao/public-Caddyfile
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

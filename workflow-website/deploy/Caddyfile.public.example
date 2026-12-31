@@ -1,0 +1,19 @@
+{
+	admin off
+	auto_https disable_redirects
+}
+
+# 替换为服务器公网 IP 或独立域名。
+# 没有域名时使用 tls internal，浏览器会提示不受信任，需手动继续。
+https://SERVER_IP_OR_DOMAIN:18444 {
+	tls internal
+	reverse_proxy 127.0.0.1:8840 {
+		header_up X-Forwarded-Proto https
+		transport http {
+			dial_timeout 30s
+			response_header_timeout 10m
+			read_timeout 10m
+			write_timeout 10m
+		}
+	}
+}
