@@ -1,0 +1,17 @@
+# 仅在已有域名、TLS 证书和访问控制时使用。
+# 直接暴露公网前必须启用 HTTPS、强管理员密码，并确认反代超时不少于 600 秒。
+
+dugao.example.com {
+    reverse_proxy 127.0.0.1:8840 {
+        transport http {
+            response_header_timeout 10m
+            read_timeout 10m
+            write_timeout 10m
+        }
+    }
+
+    # 如只允许固定办公 IP，可在边缘或此处加 remote_ip 白名单。
+    # @allowed remote_ip 203.0.113.10
+    # handle @allowed { reverse_proxy 127.0.0.1:8840 }
+    # respond 403
+}

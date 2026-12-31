@@ -1,0 +1,12 @@
+data/
+.env
+.env.*
+!.env.example
+__pycache__/
+*.pyc
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+backups/
+*.tar.gz
+*.zip
