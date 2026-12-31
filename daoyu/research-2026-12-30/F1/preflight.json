@@ -1,0 +1,133 @@
+{
+  "learn": {
+    "stage": "learn",
+    "report_chars": 3191,
+    "missing": true,
+    "beats": {}
+  },
+  "recover": {
+    "stage": "recover",
+    "report_chars": 11344,
+    "missing": true,
+    "beats": {}
+  },
+  "native": {
+    "stage": "native",
+    "report_chars": 11344,
+    "missing": true,
+    "beats": {}
+  },
+  "time": "2026-12-30T15:46:37.032772",
+  "attempts": [
+    {
+      "index": 1,
+      "model": "gemini-4-neon",
+      "http": "200",
+      "finish": "length",
+      "limit": 12288,
+      "length": 7216,
+      "tables": 0,
+      "closed": false
+    },
+    {
+      "index": 2,
+      "model": "gemini-4-neon",
+      "http": "200",
+      "finish": "stop",
+      "limit": 10000,
+      "length": 5016,
+      "tables": 0,
+      "closed": false
+    },
+    {
+      "index": 3,
+      "model": "gemini-4-neon",
+      "http": "200",
+      "finish": "stop",
+      "limit": 12288,
+      "length": 2904,
+      "tables": 0,
+      "closed": true
+    },
+    {
+      "index": 4,
+      "model": "gemini-4-neon",
+      "http": "200",
+      "finish": "length",
+      "limit": 2000,
+      "length": 736,
+      "tables": 0,
+      "closed": false
+    },
+    {
+      "index": 5,
+      "model": "gemini-4-neon",
+      "http": "200",
+      "finish": "length",
+      "limit": 12288,
+      "length": 147,
+      "tables": 0,
+      "closed": false
+    },
+    {
+      "index": 6,
+      "model": "gemini-4-neon",
+      "http": "200",
+      "finish": "length",
+      "limit": 10000,
+      "length": 18539,
+      "tables": 7,
+      "closed": false
+    },
+    {
+      "index": 7,
+      "model": "gemini-4-neon",
+      "http": "200",
+      "finish": "length",
+      "limit": 12288,
+      "length": 0,
+      "tables": 0,
+      "closed": false
+    },
+    {
+      "index": 8,
+      "model": "gemini-4-neon",
+      "http": "200",
+      "finish": "length",
+      "limit": 16000,
+      "length": 951,
+      "tables": 0,
+      "closed": false
+    },
+    {
+      "index": 9,
+      "model": "gemini-4-neon",
+      "http": "200",
+      "finish": "length",
+      "limit": 10000,
+      "length": 18616,
+      "tables": 8,
+      "closed": false
+    },
+    {
+      "index": 10,
+      "model": "gemini-4-neon",
+      "http": "200",
+      "finish": "length",
+      "limit": 16000,
+      "length": 13326,
+      "tables": 3,
+      "closed": false
+    },
+    {
+      "index": 11,
+      "model": "gemini-4-neon",
+      "http": "200",
+      "finish": "length",
+      "limit": 10000,
+      "length": 16463,
+      "tables": 9,
+      "closed": false
+    }
+  ]
+}

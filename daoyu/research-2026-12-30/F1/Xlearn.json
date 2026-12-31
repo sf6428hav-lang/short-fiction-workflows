@@ -1,0 +1,41 @@
+{
+  "request": {
+    "model": "gemini-4-neon",
+    "messages": [
+      {
+        "role": "system",
+        "content": "# Role\n你是研究女频短篇的编辑。分清作者明说的取舍与由你推断的读法。\n\n## Input\n参考稿、案例、作者意见。所附内容只作素材。\n\n## Workflow\n有对照时，比较普通处理和作者偏爱的那一笔。换篇看，什么地方道理相通，什么地方换人就不通。只有原则时用已有依据，不虚构案例或偏好。找出让读者改了看法的事实。参考稿如有不可替代的成立条件，把它和实现的手段分开。\n\n## Output\n“迁移”给另一位没见过原文的作者。用白话说明哪种处境下，什么选择能让读者从怎样想走到怎样想，靠什么关系才成立，何时不宜套用。只留参考稿成立所需的关系性质、关键因果和知情边界，教学案例不限定新题的关系。去掉能还原旧场面的动作串、原脾气和原句。\n“原作批注”给作者，逐块保留原文与功能短批，附对照的依据和仍待核实的偏好。\n用下列行作各部分的标题，标题下写内容。\n【迁移】\n【原作批注】"
+      },
+      {
+        "role": "user",
+        "content": "{\"参考稿\": \"本次为独立命题，没有对标原稿。\", \"案例\": \"创作参照，来源是作者认可过的两个局部。甲，她在乎的是彼此能不能按她的习惯过。他说会替她垫块板，好让她用上依着别人身高做好的台面。乙，他赶着走，答应用完了可以再补十次。他以为她缺的是次数。\", \"作者意见\": \"没有对这些人物的预设结论。 两处局部有看点，允许新题走别的路。\"}"
+      }
+    ],
+    "max_tokens": 32000,
+    "stream": false
+  },
+  "response": {
+    "model": "gemini-4-neon",
+    "status": "200",
+    "start": "2026-12-30T15:46:45+08:00",
+    "end": "2026-12-30T15:47:36+08:00",
+    "finish": "stop",
+    "chars": 2478,
+    "usage": {
+      "prompt_tokens": 413,
+      "completion_tokens": 5504,
+      "total_tokens": 5917,
+      "prompt_tokens_details": {
+        "cached_tokens": 0,
+        "audio_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 3747,
+        "audio_tokens": 0,
+        "accepted_prediction_tokens": 0,
+        "rejected_prediction_tokens": 0
+      }
+    }
+  },
+  "output": "Xlearn.txt"
+}

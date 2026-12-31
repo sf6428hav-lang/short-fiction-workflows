@@ -4,6 +4,12 @@
 >
 > 在保证原文核心观点的情况下，如果某句话的作用只是为了防止被质疑，而不是推进论证，请删除
 
+## 2026-12-30 · 女频短篇研发交接
+
+[两天研究与交接](daoyu/research-2026-12-30/README.md) · [四份构思与作者结论](daoyu/research-2026-12-30/F1/README.md) · [写法、LangGPT 语法与网站接口](daoyu/research-2026-12-30/writing.md)
+
+旧工坊预检未跑通。实验室 01 与 02 内部对照停在选方向，作者认为四份都不下沉，全部否决。未生成导语和正文，未改正式工作流。
+
 ## 2026-12-30 · 渡稿短篇工作台
 
 [离线工作台与源码](dugao/) · [Gemini 接入包](dugao/dugao-v1.0.zip) · [验收记录](dugao/验收记录.md) · [实施交接](supernova-workflow-handoff-2026-12-30/README.md)
