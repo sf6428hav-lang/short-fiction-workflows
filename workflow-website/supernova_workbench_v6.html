@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<title>supernova_workbench_v6.html</title>
+<style>
+/* ===== iOS 简约风设计系统 ===== */
+:root{
+  --blue:#007AFF;
+  --blue-hover:#0066D6;
+  --blue-soft:rgba(0,122,255,.10);
+  --blue-border:rgba(0,122,255,.22);
+
+  --green:#34C759;
+  --green-soft:rgba(52,199,89,.12);
+  --green-text:#1B7F37;
+
+  --orange:#FF9500;
+  --orange-soft:rgba(255,149,0,.12);
+  --orange-text:#B25E00;
+
+  --red:#FF3B30;
+  --red-soft:rgba(255,59,48,.10);
+
+  --bg:#F2F2F7;
+  --bg-subtle:#F5F5F7;
+  --panel:#FFFFFF;
+
+  --ink:#1C1C1E;
+  --ink2:#48484A;
+  --ink3:#6E6E73;
+  --ink4:#8E8E93;
+
+  --line:rgba(60,60,67,.10);
+  --line2:rgba(60,60,67,.06);
+
+  --accent:var(--blue);
+  --gold:var(--orange);
+  --teal:var(--green);
+
+  --shadow-sm:0 1px 4px rgba(0,0,0,.04);
+  --shadow-card:0 2px 10px rgba(0,0,0,.04),0 1px 3px rgba(0,0,0,.03);
+  --shadow-hover:0 6px 20px rgba(0,0,0,.07);
+
+  --sans:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;
+  --serif:var(--sans);
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--sans);
+  font-size:14.5px;
+  line-height:1.58;
+  -webkit-font-smoothing:antialiased;
+}
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(60,60,67,.2);border-radius:999px}
+::-webkit-scrollbar-thumb:hover{background:rgba(60,60,67,.32)}
+
+button,input,textarea,select{font:inherit;color:inherit}
+button,select{cursor:pointer}
+button{
+  border:1px solid var(--line);
+  background:var(--panel);
+  color:var(--ink);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-height:35px;
+  padding:5px 13px;
+  border-radius:10px;
+  font-size:13px;
+  font-weight:500;
+  transition:background .15s ease,border-color .15s ease,color .15s ease,transform .12s ease;
+}
+button:hover{background:#F5F5F7;border-color:rgba(60,60,67,.18)}
+button:active{transform:scale(.98)}
+button:disabled{cursor:not-allowed;opacity:.42;transform:none}
+button:focus-visible,input:focus,select:focus,textarea:focus{outline:2px solid rgba(0,122,255,.38);outline-offset:1px}
+.primary{background:var(--blue);border-color:transparent;color:#FFF;font-weight:600}
+.primary:hover{background:var(--blue-hover);color:#FFF;border-color:transparent}
+.soft{background:var(--blue-soft);color:var(--blue);border-color:transparent;font-weight:600}
+.soft:hover{background:rgba(0,122,255,.15);border-color:transparent}
+.teal{background:var(--green-soft);color:var(--green-text);border-color:transparent;font-weight:600}
+.flat{background:transparent;border-color:transparent;color:var(--ink3)}
+.flat:hover{background:rgba(60,60,67,.06);border-color:transparent;color:var(--ink)}
+.small{font-size:12px;min-height:29px;padding:3px 10px;border-radius:8px}
+.ic{width:16px;height:16px;vertical-align:middle;flex:none}
+
+/* ===== iOS 毛玻璃吸顶顶栏 ===== */
+header.sn-header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.80);
+  backdrop-filter:blur(20px) saturate(180%);
+  -webkit-backdrop-filter:blur(20px) saturate(180%);
+  border-bottom:1px solid var(--line);
+}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 24px;max-width:1600px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;min-width:210px;user-select:none}
+.sn-hdr-icon{width:34px;height:34px;padding:0;min-height:34px;border-radius:9px;background:linear-gradient(145deg,#007AFF,#5856D6);border:none;box-shadow:0 2px 8px rgba(0,122,255,.28);flex:none;color:#FFF}
+.sn-hdr-icon:hover{background:linear-gradient(145deg,#0066D6,#4B48C8)}
+.brand-topline{display:flex;align-items:center;gap:5px;line-height:1.15}
+.sn-en-tag{font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.12em;color:var(--blue)}
+.sn-dot-sep{color:var(--ink4);font-size:10px}
+.sn-cn-main{font-size:16px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.brand-subline{font-size:11px;color:var(--ink4);margin-top:1px}
+
+.ctl{margin-left:auto;display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end}
+.proj-btn{background:var(--bg-subtle);border:1px solid var(--line);border-radius:10px;padding:4px 11px;min-height:33px;max-width:200px;color:var(--ink);font-weight:600;font-size:13px}
+.proj-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.saved{font-size:11.5px;color:var(--ink3);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.saved::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--green)}
+
+/* ===== 2栏工作区 ===== */
+.wrap{display:grid;grid-template-columns:232px minmax(0,1fr);max-width:1600px;margin:0 auto;min-height:calc(100vh - 55px)}
+nav#nav{
+  border-right:1px solid var(--line);
+  padding:14px 12px 40px;
+  position:sticky;top:55px;height:calc(100vh - 55px);overflow-y:auto;
+  background:rgba(249,249,251,.82);
+  backdrop-filter:blur(14px);
+  display:flex;flex-direction:column;
+}
+.nav-cta{width:100%;margin-bottom:8px;min-height:37px;border-radius:10px}
+.nav-t{font-size:11px;letter-spacing:.08em;font-weight:600;color:var(--ink4);padding:13px 10px 5px}
+.nav-root{
+  display:flex;width:100%;justify-content:flex-start;align-items:center;gap:9px;
+  padding:8px 11px;border-radius:10px;font-size:13.5px;font-weight:500;
+  color:var(--ink2);background:transparent;border:1px solid transparent;
+  margin:1.5px 0;min-height:37px;position:relative;
+}
+.nav-root:hover{background:rgba(60,60,67,.06);border-color:transparent;color:var(--ink)}
+.nav-root.on{background:var(--blue-soft);color:var(--blue);font-weight:600;border-color:transparent}
+.nav-root .ic{color:var(--ink3)}
+.nav-root.is-ai .ic{color:var(--ink3)}
+.nav-root.on .ic{color:var(--blue)}
+.nav-badge{margin-left:auto;font-size:11px;font-family:var(--mono);color:var(--ink3);background:rgba(60,60,67,.07);padding:1px 7px;border-radius:999px}
+.nav-root.on .nav-badge{background:rgba(0,122,255,.14);color:var(--blue)}
+.grow{flex:1}
+.sidefoot{border-top:1px solid var(--line);padding-top:10px;margin-top:16px}
+
+/* ===== 主内容区 ===== */
+main#main{padding:22px 30px 68px;max-width:1320px;width:100%;min-width:0}
+.crumb-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;font-size:12px;color:var(--ink4);flex-wrap:wrap}
+.crumb-bar b{color:var(--ink2);font-weight:600}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px;flex-wrap:wrap}
+.h1{font-size:26px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin:0;line-height:1.2}
+.sub{font-size:13px;color:var(--ink3);margin:4px 0 0}
+
+h2,h3,p{margin:0}
+h2{font-size:17px;font-weight:700;color:var(--ink);letter-spacing:-.01em}
+h3{font-size:15px;font-weight:600;color:var(--ink)}
+small,.muted{font-size:12px;color:var(--ink3)}
+.row,.bar,.tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.bar{justify-content:space-between}
+.stack>*+*{margin-top:13px}
+.block{margin-top:16px}
+.spaced{margin-top:10px}
+.line{height:1px;background:var(--line);margin:14px 0}
+.pill{
+  display:inline-flex;align-items:center;gap:4px;
+  background:rgba(60,60,67,.07);color:var(--ink2);
+  border:none;font-size:11.5px;padding:3px 9px;border-radius:999px;font-weight:600;white-space:nowrap;
+}
+.pill.ok{background:var(--green-soft);color:var(--green-text)}
+.pill.warn{background:var(--orange-soft);color:var(--orange-text)}
+.pill.mono{font-family:var(--mono);font-weight:500}
+.notes{
+  padding:10px 13px;background:var(--bg-subtle);
+  border:1px solid var(--line2);color:var(--ink2);
+  font-size:12.5px;border-radius:10px;line-height:1.6;
+  white-space:pre-wrap;overflow-wrap:anywhere;
+}
+.notes.alert{background:var(--orange-soft);border-color:rgba(255,149,0,.25);color:var(--orange-text)}
+
+/* ===== 白色圆角卡片 ===== */
+.panel,.folder{
+  position:relative;background:var(--panel);
+  border:1px solid var(--line);border-radius:16px;
+  padding:20px 22px;min-width:0;box-shadow:var(--shadow-card);
+}
+.folder-hdr{display:flex;align-items:flex-start;gap:12px;margin-bottom:12px}
+.folder-icon-wrap{
+  width:38px;height:38px;border-radius:11px;
+  background:var(--blue-soft);color:var(--blue);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.sec-h{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.sec-h em{font-style:normal;font-size:11.5px;color:var(--ink4);font-family:var(--mono)}
+
+/* ===== iOS 分段控件 ===== */
+.tabs{
+  display:inline-flex;gap:3px;background:rgba(118,118,128,.12);
+  border-radius:10px;padding:3px;margin:2px 0 16px;flex-wrap:wrap;
+}
+.tabs button{
+  padding:6px 14px;min-height:31px;background:transparent;color:var(--ink2);
+  border:none;border-radius:8px;font-size:13px;font-weight:500;
+}
+.tabs button:hover{background:rgba(255,255,255,.45);color:var(--ink)}
+.tabs button.active{
+  background:var(--panel);color:var(--ink);font-weight:600;
+  box-shadow:0 2px 6px rgba(0,0,0,.08),0 1px 1px rgba(0,0,0,.04);
+}
+
+/* ===== 例文库卡片流 ===== */
+.sn-lib-grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(340px,.92fr);gap:18px;align-items:start}
+.arts{display:flex;flex-direction:column;gap:10px}
+.art{
+  width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);
+  border-radius:14px;padding:14px 16px;box-shadow:var(--shadow-sm);
+  display:flex;flex-direction:column;align-items:stretch;gap:6px;position:relative;
+}
+.art:hover{border-color:rgba(0,122,255,.35);box-shadow:var(--shadow-hover);background:#FFF}
+.art.is-selected{border-color:var(--blue);background:rgba(0,122,255,.04);box-shadow:0 2px 10px rgba(0,122,255,.10)}
+.art .r1{display:flex;align-items:center;gap:9px;flex-wrap:wrap;width:100%}
+.art .rk{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--ink3);background:var(--bg-subtle);border-radius:6px;min-width:24px;height:21px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.art.is-selected .rk{background:var(--blue);color:#FFF}
+.art .ttl{font-size:15.5px;font-weight:600;color:var(--ink);flex:1;min-width:130px;line-height:1.3}
+.art.is-selected .ttl{color:var(--blue)}
+.art .mi{font-family:var(--mono);font-size:11.5px;color:var(--ink4)}
+.art .snippet{font-size:12.5px;color:var(--ink3);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.art .meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:11.5px;color:var(--ink4)}
+.rule-tag{display:inline-flex;align-items:center;background:var(--bg-subtle);color:var(--ink2);border-radius:6px;padding:2px 7px;font-size:11px}
+.sel-mark{width:19px;height:19px;border-radius:50%;border:1.5px solid rgba(60,60,67,.22);display:inline-flex;align-items:center;justify-content:center;flex:none;color:#FFF;background:#FFF}
+.sel-mark.box{border-radius:5px}
+.sel-mark.checked{background:var(--blue);border-color:var(--blue)}
+.sel-mark .ic{width:12px;height:12px}
+
+.reader-sticky{position:sticky;top:70px}
+.reader-body{background:var(--bg-subtle);border:1px solid var(--line2);border-radius:12px;padding:16px 18px;max-height:360px;overflow:auto}
+.prose{font-size:15px;line-height:1.9;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere}
+.reader-foot{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* ===== 通用网格 & 卡片 ===== */
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:18px;align-items:start}
+.split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.twos{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+.card{padding:15px 16px;display:flex;flex-direction:column;align-items:flex-start;text-align:left;width:100%;overflow-wrap:anywhere;border-radius:13px;border:1px solid var(--line);background:var(--panel);box-shadow:var(--shadow-sm)}
+.card strong{font-size:14.5px;font-weight:600;color:var(--ink)}
+.card p{margin-top:5px;font-size:12.5px;color:var(--ink3);line-height:1.55}
+.card.sel,.selected{border-color:var(--blue);background:var(--blue-soft);color:var(--blue)}
+
+/* ===== 逻辑锁卡片 ===== */
+.qk-lock-card{border:1px solid var(--line);border-radius:12px;padding:13px 15px;background:var(--bg-subtle)}
+.qk-lock-card.is-confirmed{border-color:rgba(52,199,89,.38);background:rgba(52,199,89,.06)}
+.qk-lock-badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:600;background:rgba(60,60,67,.08);color:var(--ink2)}
+.qk-lock-badge.ok{background:var(--green-soft);color:var(--green-text)}
+.qk-lock-badge.warn{background:var(--orange-soft);color:var(--orange-text)}
+
+/* ===== 提示词槽位 ===== */
+.prompt-layout{display:grid;grid-template-columns:252px minmax(0,1fr);gap:16px;align-items:start}
+.slot-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;padding:10px 12px;border-radius:11px;border:1px solid var(--line2);background:var(--bg-subtle);margin-bottom:7px}
+.slot-item:hover{border-color:rgba(0,122,255,.32);background:#FFF}
+.slot-item.on{border-color:var(--blue);background:var(--blue-soft)}
+.slot-item .mono{font-size:11px;color:var(--ink4)}
+.var-chip{display:inline-flex;align-items:center;font-family:var(--mono);font-size:11.5px;padding:3px 8px;border-radius:7px;background:var(--bg-subtle);border:1px solid var(--line);color:var(--blue);cursor:pointer}
+.var-chip:hover{background:var(--blue-soft);border-color:var(--blue-border)}
+
+/* ===== 表单 / 表格 / 折叠 / 弹窗 ===== */
+input:not([type=checkbox]),select,textarea{background:var(--bg-subtle);padding:8px 12px;border-radius:10px;border:1px solid var(--line);width:100%;min-width:0;font-size:13.5px;color:var(--ink)}
+textarea{resize:vertical;display:block;line-height:1.72;min-height:74px}
+textarea.prose{font-size:15px;background:#FFF;line-height:1.88}
+textarea.mono-edit{font-family:var(--mono);font-size:12.5px;line-height:1.65;background:#FFF}
+label>span:first-child{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin-bottom:5px}
+label{display:block}
+.check{display:flex;gap:7px;align-items:flex-start;cursor:pointer;font-size:12.5px;color:var(--ink2)}
+input[type=checkbox]{accent-color:var(--blue);width:15px;height:15px;flex:none;margin:2px 0 0}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:13px}
+th,td{vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line2);overflow-wrap:anywhere;white-space:pre-wrap}
+th{color:var(--ink3);font-weight:600;width:24%;min-width:84px;background:var(--bg-subtle)}
+details{border:1px solid var(--line);padding:10px 14px;border-radius:12px;background:#FFF}
+summary{cursor:pointer;font-weight:600;font-size:13px;color:var(--ink)}
+details[open]>summary{margin-bottom:10px;color:var(--blue)}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:320px;overflow:auto;padding:12px;background:var(--bg-subtle);border-radius:10px;border:1px solid var(--line2);font-family:var(--mono);font-size:12px;line-height:1.65}
+.edit{display:grid;grid-template-columns:182px minmax(0,1fr);gap:16px}
+.mono{font-family:var(--mono);font-size:12px}
+
+dialog{border:1px solid var(--line);border-radius:18px;padding:22px;width:min(580px,94vw);max-height:88dvh;box-shadow:0 24px 64px rgba(0,0,0,.18);color:var(--ink);background:var(--panel)}
+dialog::backdrop{background:rgba(0,0,0,.32);backdrop-filter:blur(6px)}
+.hint{height:5px;background:rgba(118,118,128,.16);overflow:hidden;border-radius:999px}
+.hint::before{content:'';display:block;width:85%;height:100%;background:var(--blue);border-radius:999px;animation:load 1s ease-out}
+@keyframes load{from{width:5%}}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:rgba(28,28,30,.92);color:#FFF;border-radius:999px;z-index:90;padding:9px 18px;max-width:92vw;font-size:13px;font-weight:500;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+#toast:empty{display:none}
+#hamb{display:none}
+.foot{font-size:11.5px;color:var(--ink4);text-align:center;margin-top:26px;padding-top:14px;border-top:1px solid var(--line2)}
+.gate-pill{cursor:pointer}
+
+@media(max-width:1120px){
+  .wrap{grid-template-columns:202px minmax(0,1fr)}
+  .sn-lib-grid,.prompt-layout{grid-template-columns:minmax(0,1fr)}
+  .reader-sticky{position:static}
+  main#main{padding:18px 20px 56px}
+  .saved{display:none}
+}
+@media(max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr)}
+  nav#nav{display:none;position:fixed;inset:0 auto 0 0;width:244px;height:100dvh;top:0;z-index:60;background:rgba(255,255,255,.96);box-shadow:0 0 40px rgba(0,0,0,.14)}
+  body.open nav#nav{display:flex}
+  body.open #shade{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.28)}
+  #hamb{display:inline-flex;padding:5px 8px}
+  .brand{min-width:auto}
+  .grid,.split,.edit,.twos{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:570px){
+  .hd{padding:9px 13px;gap:8px}
+  main#main{padding:14px 12px 46px}
+  .desktop{display:none}
+  .h1{font-size:22px}
+  .panel,.folder{padding:16px}
+  input,textarea{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div id="shade" data-a="side"></div>
+<header class="sn-header" id="top"></header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<dialog id="modal"></dialog>
+<input type="file" id="file-ref" accept=".txt,.md,text/plain" style="display:none">
+<input type="file" id="file-pack" accept=".json,application/json" style="display:none">
+<div id="toast" role="status"></div>
+<script>
+"use strict";
+
+const $=s=>document.querySelector(s),main=$('#main'),modal=$('#modal');
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const copy=o=>JSON.parse(JSON.stringify(o)),len=x=>Array.from((x||'').replace(/\s/g,'')).length;
+const paths={pen:"M13 6l5 5M4 20l5-1L21 7l-5-5L4 14z",paper:"M5 3h10l4 4v14H5z M14 3v6h5M9 13h6M9 17h4",book:"M12 6C9 3 5 3 2 4v15c4-1 7-1 10 1 3-2 6-2 10-1V4c-3-1-7-1-10 2v14",stack:"M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",star:"M11 3q0 8 8 9-8 1-8 9-1-8-9-9 8-1 9-9M19 2v5m-2.5-2.5h5",check:"M4 12l5 5L20 6",down:"M6 9l6 6 6-6",next:"M4 12h15m-6-6 6 6-6 6",plus:"M5 12h14M12 5v14",lock:"M5 10h14v11H5zM8 10V7a4 4 0 018 0v3M12 14v3",history:"M4 10a8.7 8.7 0 118 11 9 9 0 01-8-5M4 4v6h6m2-3v6l4 2",eye:"M2 12Q12 -2 22 12 12 26 2 12M15 12a3 3 0 11-6 0 3 3 0 116 0",settings:"M4 6h5m4 0h7M4 12h9m4 0h3M4 18h3m4 0h9M9 4v4m8 2v4M7 16v4",menu:"M3 6h18M3 12h18M3 18h18",close:"M5 5l14 14M5 19L19 5",folder:"M2 5h7l2 3h11l-2 12H3z",chart:"M4 20V9m6 11V4m6 16v-7m5 7H2",send:"M12 3v12l-4-4m4 4 4-4M4 15v6h16v-6",search:"M11 19a8 8 0 100-16 8 8 0 000 16zM21 21l-4.35-4.35",clip:"M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2",code:"M16 18l6-6-6-6M8 6l-6 6 6 6",bookmark:"M6 3h12a1 1 0 011 1v17l-7-4-7 4V4a1 1 0 011-1z",upload:"M12 16V4m0 0l-4 4m4-4l4 4M4 17v3h16v-3"};
+const ic=k=>paths[k]?`<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[k]}"/></svg>`:'';
+const snLogoSvg=`<svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 2.5l2.3 7.2L21.5 12l-7.2 2.3L12 21.5l-2.3-7.2L2.5 12l7.2-2.3z" fill="#FFFFFF"/></svg>`;
+const B=(a,s,cl='',ico='',off=false)=>`<button type=button class="${cl}" data-a="${esc(a)}" ${off?'disabled':''}>${ic(ico)}${esc(s)}</button>`;
+const P=(s,c='')=>`<span class="pill ${c}">${esc(s)}</span>`;
+const N=(s,w=false)=>`<div class="notes ${w?'alert':''}">${esc(s)}</div>`;
+const T=(name,label,v='',rows=0,extra='')=>`<label><span>${esc(label)}</span>${rows?`<textarea data-f="${name}" rows="${rows}" class="${extra}">${esc(v)}</textarea>`:`<input data-f="${name}" value="${esc(v)}">`}</label>`;
+const tbl=rows=>`<table><tbody>${rows.map(([l,v])=>`<tr><th>${esc(l)}</th><td>${esc(v)}</td></tr>`).join('')}</tbody></table>`;
+const details=(s,h,open=false)=>`<details ${open?'open':''}><summary>${esc(s)}</summary>${h}</details>`;
+const read=(s,c='')=>`<div class="prose ${c}">${esc(s)}</div>`;
+const check=(id,s,on,off=false)=>`<label class="check"><input type="checkbox" data-f="${id}" ${on?'checked':''} ${off?'disabled':''}>${esc(s)}</label>`;
+
+/* ===== 默认虚构示例数据 ===== */
+const removedSeedTitles=new Set(['退潮邮局','纸月亮','夜班渡轮','借来的春天','停在六点的钟']);
+const seeds=[];
+
+const defaultFormulas=[
+  {id:'f1',title:'规则代价 + 亲情反转',cat:'悬疑 / 情感',hot:98,structure:'【日常异常规则】→【主角为救/帮亲人动用规则】→【代价落回自己身份/记忆】→【末句身份错位钩子】',vars:'异常物品、规则限制、受惠亲人、不可逆代价',pitfall:'不要先用大段旁白解释世界观，第一句直接发生动作。'},
+  {id:'f2',title:'信息差倒计时',cat:'世情 / 爽文',hot:92,structure:'【反派自以为胜券在握】→【主角暗留可核验实证】→【卡点前只露半张证据】→【卡点后当众清算】',vars:'公开场合、错误认知、物证细节、时间限制',pitfall:'卡点前严禁把最终证据一次抖完，要留给第 5 章以后回收。'},
+  {id:'f3',title:'身份互换 · 错位偿还',cat:'奇幻 / 都市',hot:87,structure:'【主动交易挽回遗憾】→【表面恢复原状】→【发现双方位置或记忆对调】→【必须重新做选择】',vars:'交易媒介、原本遗憾、对调对象、新困境',pitfall:'避免无代价开挂，每一次“修正”都要逼出更难的抉择。'},
+  {id:'f4',title:'情绪流 · 迟来的真相',cat:'情绪流 / 家庭',hot:84,structure:'【误会与压抑累积】→【关键信物触发回忆】→【发现对方早就在默默承担】→【反差收尾】',vars:'日常信物、被误解行为、真相见证人',pitfall:'情绪不要靠形容词堆砌，用具体动作和物件细节推进。'}
+];
+
+/* ===== 可替换提示词槽位定义（1-to-1 对齐 dugao/v2.0-rc1 workflow.json，无预置第三方版权提示词） ===== */
+const defaultPromptSlots=[
+  {id:'split',node:'split',name:'单篇拆表',group:'构思',kind:'text',size:1,vars:['{{input.例文}}','{{knowledge}}'],
+   system:'【占位槽位 · 待替换为你的拆表 System Prompt】\n你是一名短篇小说结构分析师，请基于作者提供的例文提取故事骨架、核心公式、五段事件与钩子，不要抄写原文细节。',
+   prompt:'请拆解以下例文并输出核心公式：\n{{input.例文}}\n\n参考资料：\n{{knowledge}}'},
+  {id:'directions',node:'directions',name:'迭代方向',group:'构思',kind:'choice',size:3,vars:['{{input.拆表}}','{{input.公式}}','{{input.作者要求}}','{{size}}'],
+   system:'【占位槽位 · 待替换为你的方向生成 System Prompt】\n根据拆解表与核心公式，输出 {{size}} 个彼此差异明显的迭代方向，避开原文具体事件与人名。',
+   prompt:'拆表：{{input.拆表}}\n核心公式：{{input.公式}}\n作者要求：{{input.作者要求}}'},
+  {id:'plans',node:'plans',name:'导语候选（单篇）',group:'构思',kind:'choice',size:5,vars:['{{input.方向}}','{{input.附表}}','{{input.公式}}','{{input.题材}}','{{input.人设}}','{{size}}'],
+   system:'【占位槽位 · 待替换为你的单篇导语生成 Prompt】\n基于选定方向生成 {{size}} 份独立导语候选，每份附带简短拆解表。',
+   prompt:'方向：{{input.方向}}\n公式：{{input.公式}}\n附加条件：{{input.附表}}'},
+  {id:'options',node:'options',name:'导语叠梗（多篇）',group:'构思',kind:'choice',size:5,vars:['{{input.例文}}','{{input.作者要求}}','{{size}}'],
+   system:'【占位槽位 · 待替换为你的多篇叠梗 Prompt】\n融合 2–5 篇素材的核心机制，生成 {{size}} 个全新故事导语方案。',
+   prompt:'素材列表：\n{{input.例文}}\n叠梗要求：{{input.作者要求}}'},
+  {id:'ideas',node:'ideas',name:'直接脑洞成稿',group:'构思',kind:'choice',size:5,vars:['{{input.创意}}','{{input.作者要求}}','{{size}}'],
+   system:'【占位槽位 · 待替换为你的脑洞扩写 Prompt】\n围绕一句话脑洞生成 {{size}} 个开篇钩子与导语草案。',
+   prompt:'创意：{{input.创意}}\n要求：{{input.作者要求}}'},
+  {id:'locks',node:'locks',name:'五条逻辑锁',group:'写作',kind:'locks',size:5,vars:['{{input.导语}}'],
+   system:'【占位槽位 · 待替换为你的逻辑锁提取 Prompt】\n从定稿导语提取 5 条约束：核心设定、主角底线、反派动机、信息差边界、伏笔与证据链。标注“原文摘录”或“新增建议”。',
+   prompt:'定稿导语：\n{{input.导语}}'},
+  {id:'front',node:'front',name:'卡点前正文（第1–4章）',group:'写作',kind:'chapters',size:4,vars:['{{input.导语}}','{{input.逻辑锁}}','{{input.思路}}','{{input.文风参考}}'],
+   system:'【占位槽位 · 待替换为你的卡前正文 Prompt】\n按第 1–4 章顺序推进，保留关键证据到卡点之后揭晓。',
+   prompt:'导语：{{input.导语}}\n逻辑锁：{{input.逻辑锁}}\n思路：{{input.思路}}\n文风参考：{{input.文风参考}}'},
+  {id:'back',node:'back',name:'卡点后续写（第5–10章）',group:'写作',kind:'chapters',size:6,vars:['{{input.前文}}','{{input.逻辑锁}}','{{input.思路}}','{{input.续写要求}}'],
+   system:'【占位槽位 · 待替换为你的卡后续写 Prompt】\n严格承接已保存的前文实稿与同一份逻辑锁，完成第 5–10 章回收与结局。',
+   prompt:'已保存前文：{{input.前文}}\n逻辑锁：{{input.逻辑锁}}\n续写要求：{{input.续写要求}}'},
+  {id:'analysis',node:'analysis',name:'正文九维拆解',group:'校订',kind:'text',size:1,vars:['{{input.全稿}}'],
+   system:'【占位槽位 · 待替换为你的正文拆解 Prompt】\n逐章提取关键事件、主线进度、冲突、拉扯、伏笔、信息差、情绪、章末钩子与揭示时点。',
+   prompt:'正文全稿：\n{{input.全稿}}'},
+  {id:'review',node:'review',name:'全盘审稿',group:'校订',kind:'text',size:1,vars:['{{input.全稿}}','{{input.审稿要求}}'],
+   system:'【占位槽位 · 待替换为你的审稿 Prompt】\n给出可定位到原句的修改建议，不直接覆盖原稿。',
+   prompt:'审稿全稿：\n{{input.全稿}}\n审稿要求：{{input.审稿要求}}'},
+  {id:'polish',node:'polish',name:'精准去痕',group:'校订',kind:'text',size:1,vars:['{{input.全稿}}','{{knowledge}}'],
+   system:'【占位槽位 · 待替换为你的去AI味 / 去痕 Prompt】\n清理套话、总结腔与重复词，保留人物声口与关键事实。',
+   prompt:'待去痕文本：\n{{input.全稿}}'},
+  {id:'improve',node:'improve',name:'迭代建议',group:'校订',kind:'text',size:1,vars:['{{input.全稿}}','{{input.拆解}}'],
+   system:'【占位槽位 · 待替换为你的迭代建议 Prompt】\n基于拆解结果给出可执行的二稿优化方案。',
+   prompt:'全稿：{{input.全稿}}\n拆解：{{input.拆解}}'}
+];
+
+const navs=[
+  ['start','导语工坊','book',true,'构思'],
+  ['prep','写前准备','lock',false,'写作'],
+  ['plan','卡点前架构','chart',true],
+  ['front','卡点前正文','pen',true],
+  ['back','卡点后续写','next',true],
+  ['full','全稿与导出','paper',false],
+  ['analysis','正文拆解','chart',true,'分析'],
+  ['prompts','提示词槽位','code',true,'工作区与配置'],
+  ['history','任务历史','history',false],
+  ['settings','模型与 RC1','settings',false]
+];
+
+const modes=['单篇对标','多篇叠梗','直接脑洞'],lenTiers=['利落 · 150–220字','标准 · 220–320字','充分 · 300–400字'];
+const dim=['题材','场景','人设','剧情','热梗','脑洞'],keys=['核心设定','主角底线','反派动机','信息差','伏笔与证据'];
+const descs={
+  start:'上传并管理你的例文，从单篇拆表、多篇叠梗或直接脑洞启动新故事。',
+  choose:'每个方案保留独立拆解表，支持一键「方案收藏」并对比定稿。',
+  formulas:'对齐超新星热门公式库：含结构、必填变量、避坑与一键带入工作台。',
+  clips:'对齐超新星灵感剪藏本：收集金句、台词与梗点，一键复制到脑洞或写作区。',
+  prep:'核对定稿导语与五条逻辑锁。开启「柔提醒」时不会被死板字段拦死。',
+  plan:'独立四章剧情架构，逐章编辑后进入正文。',
+  front:'第 1–4 章 · 保留悬念，停在证据公开之前。',
+  back:'第 5–10 章 · 沿用已保存前文与同一份逻辑锁。',
+  full:'逐字拼接已保存正文，支持独立修订、复制与 TXT 导出。',
+  analysis:'独立九维拆解入口，可不经导语工坊直接粘贴正文分析。',
+  review:'对齐超新星审稿流程：支持逐条采纳/跳过/撤销、一键批量采纳与导出报告。',
+  detect:'展示外部检测接入边界，支持先检测再去痕或直接轻度去痕。',
+  polish:'预览局部语言修改，逐句比较并确认应用。',
+  prompts:'集中管理全部可替换提示词槽位，支持实时变量预览、版本历史与 dugao-config/1 JSON 导入导出。',
+  history:'查看每次任务输入、输出与快照。恢复时另开副本，不覆盖当前进度。',
+  settings:'管理多套 AI 模型配置档案、柔/硬门禁模式与 dugao/v2.0-rc1 后端契约。'
+};
+
+const blank=(name='未命名短篇')=>({
+  name,page:'start',mode:0,lenTier:1,picks:[],peek:-1,idea:'',mood:'悬疑转亲情',hook:'身份错位',req:'',formula:'',
+  anal:null,dirs:[],di:0,tags:[2,3,4],carry:true,cands:[],pick:-1,draft:'',lead:'',thought:'',style:-1,
+  locks:[],versions:[],lock:0,plan:[],pi:0,planText:'',planConfirmed:false,planLock:0,planInputs:null,planSource:null,
+  front:[],fi:0,back:[],bi:0,after:'',total:'',src:'',report:null,tips:'',work:{},
+  model:'本地样例',temp:'0.7',target1:'4500',target2:'6000',fail:false,detraceMode:'detect-first'
+});
+
+let root,key='dugao-supernova-v2',p,project,mem=false,active=null,libQuery='',flCat='全部',selectedSlot='split',reviewSort='order';
+
+function init(){
+  try{root=JSON.parse(localStorage.getItem(key))}catch{}
+  if(!root?.list){
+    root={
+      list:[{state:blank(),jobs:[]}],selected:0,
+      books:[],
+      formulas:copy(defaultFormulas),
+      clips:[],
+      savedPlans:[],
+      strictGate:false,
+      promptSlots:defaultPromptSlots.map(s=>({...copy(s),customized:false,version:'默认占位',updatedAt:'',history:[]})),
+      aiProfiles:[
+        {id:'offline',name:'本地虚构样例（离线）',provider:'local',apiBase:'',modelId:'',keyEnv:'',enabled:true,active:true}
+      ],
+      activeProfileId:'offline'
+    };
+  }
+  if(!root.formulas)root.formulas=copy(defaultFormulas);
+  if(!root.clips)root.clips=[];
+  if(!root.savedPlans)root.savedPlans=[];
+  if(!root.promptSlots)root.promptSlots=defaultPromptSlots.map(s=>({...copy(s),customized:false,version:'默认占位',updatedAt:'',history:[]}));
+  if(!root.aiProfiles)root.aiProfiles=[{id:'offline',name:'本地虚构样例（离线）',provider:'local',apiBase:'',modelId:'',keyEnv:'',enabled:true,active:true}];
+  // 清理旧版内置的 5 篇示例例文及其关联剪藏/选中项
+  if(Array.isArray(root.books)){
+    const hadOld=root.books.some(b=>b&&removedSeedTitles.has(b[0])&&b[2]!=='自选');
+    if(hadOld){
+      root.books=root.books.filter(b=>!(b&&removedSeedTitles.has(b[0])&&b[2]!=='自选'));
+    }
+  }else{root.books=[];}
+  if(Array.isArray(root.clips)){
+    root.clips=root.clips.filter(c=>!(c&&c.id==='c1'&&removedSeedTitles.has(c.source)));
+  }
+  for(const item of root.list||[]){
+    const st=item?.state;if(!st)continue;
+    st.picks=(Array.isArray(st.picks)?st.picks:[]).filter(i=>Number.isInteger(i)&&i>=0&&i<root.books.length);
+    if(!Number.isInteger(st.peek)||st.peek<0||st.peek>=root.books.length)st.peek=root.books.length?0:-1;
+    if(st.style>=root.books.length)st.style=-1;
+  }
+  project=root.list[root.selected]||root.list[0];
+  p=project.state;
+  if(!validPages.has(p.page))p.page='start';
+  for(let j of project.jobs)if(j.status==='运行中'){j.status='已中断';j.note='页面已关闭，可恢复输入后重试。'}
+  save();
+}
+
+function save(){
+  try{localStorage.setItem(key,JSON.stringify(root))}catch{mem=true}
+  let e=$('.saved');if(e)e.textContent=mem?'未写入磁盘':'已保存到本机';
+}
+let timer;function tip(s){clearTimeout(timer);$('#toast').textContent=s;timer=setTimeout(()=>$('#toast').textContent='',3000)}
+function popup(title,h){modal.innerHTML=`<div class="bar"><h2>${esc(title)}</h2>${B('close','','flat','close')}</div><div class="stack block">${h}</div>`;if(!modal.open)modal.showModal()}
+const validPages=new Set(navs.map(a=>a[0]));
+function go(page){if(!validPages.has(page))page='start';if(modal.open)modal.close();document.body.classList.remove('open');p.page=page;save();draw();scrollTo(0,0)}
+
+function openCmdPalette(){
+  const items=[
+    ...navs.map(([k,s])=>({label:'前往 · '+s,tag:k,act:'go:'+k})),
+    {label:'新建项目',tag:'action',act:'new'},
+    {label:'添加 / 导入本地例文 (TXT/MD)',tag:'action',act:'uploadRef'},
+    {label:'导出提示词包 (dugao-config/1 JSON)',tag:'export',act:'exportPack'},
+    {label:'导入提示词包 (JSON)',tag:'import',act:'importPack'},
+    {label:'切换门禁模式（当前：'+(root.strictGate?'严格校验':'柔提醒')+'）',tag:'gate',act:'toggleGate'}
+  ];
+  popup('⌘K 超级指令面板',`<input id="cmd-q" placeholder="输入指令或页面名筛选……" autocomplete="off"><div id="cmd-list" class="spaced">${items.map(x=>`<button type="button" class="cmd-item" data-a="${esc(x.act)}"><span>${esc(x.label)}</span><span class="pill mono">${esc(x.tag)}</span></button>`).join('')}</div>`);
+  const inp=$('#cmd-q');
+  inp?.focus();
+  inp?.addEventListener('input',()=>{
+    const q=inp.value.trim().toLowerCase();
+    $('#cmd-list').innerHTML=items.filter(x=>!q||x.label.toLowerCase().includes(q)||x.tag.toLowerCase().includes(q)).map(x=>`<button type="button" class="cmd-item" data-a="${esc(x.act)}"><span>${esc(x.label)}</span><span class="pill mono">${esc(x.tag)}</span></button>`).join('')||'<p class="muted">无匹配指令</p>';
+  });
+}
+
+function draw(){
+  if(!validPages.has(p.page))p.page='start';
+  let page=p.page,n=navs.find(a=>a[0]===page)||navs[0];
+  let customCount=root.promptSlots.filter(s=>s.customized).length;
+  $('#top').innerHTML=`<div class="hd">
+    <div class="brand">
+      ${B('side','','flat','menu').replace('type=button','id="hamb" type=button')}
+      <button type="button" class="sn-hdr-icon" data-a="go:start" aria-label="返回导语工坊">${snLogoSvg}</button>
+      <div>
+        <div class="brand-topline"><span class="sn-en-tag">SUPERNOVA</span><span class="sn-dot-sep">✦</span><span class="sn-cn-main">渡稿</span></div>
+        <div class="brand-subline">短篇写作工作台</div>
+      </div>
+    </div>
+    <div class="ctl">
+      <button type="button" class="proj-btn" data-a="projects" title="切换项目">${ic('folder')}<span>${esc(p.name)}</span>${ic('down')}</button>
+      <button type="button" class="pill gate-pill ${root.strictGate?'warn':'ok'}" data-a="toggleGate" title="点击切换柔提醒 / 严格门禁">${root.strictGate?'严格门禁':'柔提醒模式'}</button>
+      <span class="saved desktop">${mem?'仅当前页':'已保存到本机'}</span>
+    </div>
+  </div>`;
+
+  $('#nav').innerHTML=B('new','新建项目','primary nav-cta','plus')+
+    navs.map(([k,s,i,isAi,grp])=>{
+      let badge='';
+      if(k==='start')badge=`<span class="nav-badge">${root.books.length}</span>`;
+      else if(k==='prompts')badge=`<span class="nav-badge">${customCount}/${root.promptSlots.length}</span>`;
+      else if(k==='history'&&project.jobs.length)badge=`<span class="nav-badge">${project.jobs.length}</span>`;
+      else if(k==='prep'&&p.lock)badge=`<span class="nav-badge">v${p.lock}</span>`;
+      return (grp?`<div class="nav-t">${grp}</div>`:'')+
+        `<button type=button class="nav-root ${k===page?'on':''} ${isAi?'is-ai':''}" data-a="go:${k}">${ic(i)}<span>${esc(s)}</span>${badge}</button>`;
+    }).join('')+
+    `<div class="grow"></div><div class="sidefoot">${B('exportPack','导出提示词包','nav-root','send')}${B('projects','我的项目','nav-root','folder')}</div>`;
+
+  main.innerHTML=
+    `<div class="crumb-bar"><span>超新星 渡稿 / ${esc(p.name)} / <b>${esc(n[1])}</b></span><span>门禁：${root.strictGate?'严格（RC1）':'柔提醒（创作优先）'} · 已替换提示词 ${customCount}/${root.promptSlots.length}</span></div>`+
+    `<div class="page-head"><div><h1 class="h1">${esc(n[1])}</h1><p class="sub">${esc(descs[page])}</p></div>${page==='start'?`<div class="tools">${B('uploadRef','导入 TXT/MD','small','upload')}${B('add','添加例文','soft','plus')}</div>`:page==='prompts'?`<div class="tools">${B('importPack','导入 JSON','small','upload')}${B('exportPack','导出 dugao-config/1','primary','send')}</div>`:''}</div>`+
+    views[page]()+
+    `<div class="foot">iOS 简约风工作台 · 已保留可替换提示词槽位与 dugao/v2.0-rc1 契约 · 本地离线模拟</div>`;
+  save();
+}
+
+function selected(){return p.picks.map(i=>root.books[i]).filter(Boolean)}
+function source(){return p.mode===2?p.idea.trim():selected().map(x=>x[0]+' · '+x[4]).join(' ＋ ')}
+
+function start(){
+  let m=p.mode,z=root.books[p.peek]||root.books[0],ok=m===0?p.picks.length===1:p.picks.length>=2;
+  let buttons=`<div class="tabs">${modes.map((s,i)=>B('mode:'+i,s,i===m?'active':'',['book','stack','star'][i])).join('')}</div>`;
+  if(m===2)return buttons+`<section class="folder stack">
+    <div class="folder-hdr"><div class="folder-icon-wrap">${ic('star')}</div><div><h3>直接脑洞入口</h3><p>对应 RC1 <span class="mono">idea → ideas</span>，支持篇幅档位选择与灵感剪藏一键填入。</p></div></div>
+    <div class="row"><b>篇幅档位：</b>${lenTiers.map((t,i)=>B('lenTier:'+i,t,p.lenTier===i?'soft':'small')).join('')}</div>
+    ${T('idea','一句话脑洞',p.idea,4)}
+    <div class="twos">${T('mood','情绪走向',p.mood)}${T('hook','开场钩子',p.hook)}</div>
+    ${T('req','补充要求 / 已套用公式（可选）',p.req,2)}
+    <div class="tools">${B('job:one','生成一案','primary','star')}${B('job:five','生成五案','soft','stack')}</div>
+  </section>`;
+
+  let q=libQuery.trim().toLowerCase();
+  let entries=root.books.map((item,i)=>({item,i})).filter(({item})=>!q||item.join(' ').toLowerCase().includes(q));
+  let emptyLib=!root.books.length;
+  let list=emptyLib?`<section class="folder stack" style="text-align:center;padding:34px 22px">
+      <div class="folder-icon-wrap" style="margin:0 auto 4px;width:46px;height:46px">${ic('upload')}</div>
+      <h3>例文库已清空，等待你上传</h3>
+      <p class="muted" style="max-width:420px;margin:0 auto">已移除所有内置示例故事。你可以直接导入本地 <b>.txt / .md</b> 文件，或手动粘贴获准使用的例文开始拆表与叠梗。</p>
+      <div class="tools" style="justify-content:center;margin-top:8px">${B('uploadRef','导入 TXT / MD','primary','upload')}${B('add','粘贴添加例文','soft','plus')}</div>
+    </section>`:(entries.map(({item:[title,g,tagline,body,rule],i})=>{
+    let on=p.picks.includes(i);
+    return `<button type="button" class="art ${on?'is-selected':''}" data-a="book:${i}" aria-pressed="${on}">
+      <div class="r1"><span class="rk">${String(i+1).padStart(2,'0')}</span><span class="ttl">${esc(title)}</span><span class="mi">${len(body)} 字</span><span class="sel-mark ${m?'box':''} ${on?'checked':''}">${on?ic('check'):''}</span></div>
+      <div class="snippet">${esc(body.replace(/\n+/g,' '))}</div>
+      <div class="meta-row"><div class="row" style="gap:6px">${P(g)}${rule?`<span class="rule-tag">核心设定：${esc(rule)}</span>`:''}</div><span>本地上传</span></div>
+    </button>`;
+  }).join('')||N('暂无例文，请点击右上角「导入 TXT/MD」或「添加例文」。'));
+
+  let previewCard=z?`<section class="folder reader-sticky">
+      <div class="folder-hdr"><div class="folder-icon-wrap">${ic('book')}</div><div style="min-width:0;flex:1"><h3>${esc(z[0])}</h3><p>${esc(z[2]||z[1])}</p></div></div>
+      <div class="row">${P(z[1])}${P(len(z[3])+' 字','mono')}${B('delBook:'+p.peek,'删除此篇','small flat')}</div>
+      ${z[4]?`<div class="spaced">${N('核心设定：'+z[4])}</div>`:''}
+      <div class="reader-body spaced">${read(z[3])}</div>
+      <div class="reader-foot"><small>${m?'保留 5 份独立候选方案':'拆表后可自由编辑核心公式'}</small>${B(m?'job:five':'job:split',m?'叠梗生成五案':'开始拆表','primary','next',!ok)}</div>
+    </section>`:`<section class="folder reader-sticky stack">
+      <div class="folder-hdr"><div class="folder-icon-wrap">${ic('book')}</div><div style="min-width:0;flex:1"><h3>尚未选择例文</h3><p>上传或添加你的例文后，这里会显示全文预览与拆表入口。</p></div></div>
+      ${N('所有上传的例文仅保存在当前浏览器本地，不会自动外发。')}
+      <div class="reader-foot"><small>${m?'需先上传并选择 2–5 篇例文':'需先上传并选择 1 篇例文'}</small>${B(m?'job:five':'job:split',m?'叠梗生成五案':'开始拆表','primary','next',true)}</div>
+    </section>`;
+
+  let h=buttons+`<div class="sn-lib-grid">
+    <section class="stack">
+      <div class="bar"><div class="sec-h"><h2>例文库</h2><em>${entries.length} / ${root.books.length} 篇</em></div>${P(m?'已选 '+p.picks.length+' / 5（多选）':'单篇对标 · 单选',ok?'ok':'')}</div>
+      <div class="arts">${list}</div>
+      ${m&&!emptyLib?'<p class="sub">选择 2–5 篇进行叠梗组合，再点一次卡片取消选择。</p>':''}
+    </section>
+    ${previewCard}
+  </div>`;
+  if(m)return h+`<section class="folder stack block"><div class="sec-h"><h2>已选叠梗素材</h2><em>mix → options</em></div>${N(source()||'尚未选择例文')}${T('req','叠梗要求（可选）',p.req,2)}<div class="tools">${B('job:five','叠梗生成五案','primary','stack',!ok)}</div></section>`;
+  if(!p.anal)return h;
+  return h+`<section class="folder stack block" id="result"><div class="bar"><div class="sec-h"><h2>01 例文拆表</h2><em>split</em></div>${P('模拟结果','ok')}</div>${tbl(p.anal)}${T('formula','核心公式 · 可编辑',p.formula,2)}<div class="tools">${B('job:dirs','生成三个迭代方向','primary','star')}${B('go:prompts','编辑此步提示词','small','code')}</div></section>`+
+    (!p.dirs.length?'':`<section class="folder stack block" id="directions"><div class="bar"><div class="sec-h"><h2>02 选择迭代方向</h2><em>directions</em></div>${P('三选一')}</div><div class="split">${p.dirs.map((d,i)=>`<button type="button" data-a="dir:${i}" class="card ${p.di===i?'sel':''}"><strong>${i+1} · ${esc(d[0])}</strong><p>改法：${esc(d[1])}</p><p>梗概：${esc(d[2])}</p><p>情绪：${esc(d[3])}</p><p>开场：${esc(d[4])}</p></button>`).join('')}</div>${check('carry','带入所选建议（原建议只读）',p.carry)}<div class="row">${dim.map((s,i)=>check('tag'+i,s,p.tags.includes(i),!p.carry)).join('')}</div>${T('req','作者补充要求',p.req,2)}<div class="tools">${B('job:one','生成一案','primary','star')}${B('job:five','生成五案','soft','stack')}</div></section>`);
+}
+
+function formulasView(){
+  const cats=['全部',...new Set(root.formulas.map(f=>f.cat))];
+  const list=root.formulas.filter(f=>flCat==='全部'||f.cat===flCat).sort((a,b)=>b.hot-a.hot);
+  return `<section class="stack">
+    <div class="bar"><div class="row">${cats.map(c=>B('flCat:'+c,c,flCat===c?'soft':'small')).join('')}</div>${B('addFormula','新增自定义公式','primary','plus')}</div>
+    ${N('对齐超新星热门公式库：这里仅预置 4 条通用结构示例，你可以随时新增自己的爆款公式，并一键带入「导语工坊」或复制结构。')}
+    <div class="fl-grid">${list.map(f=>`<article class="folder stack">
+      <div class="bar"><h3>${esc(f.title)}</h3>${P('热度 '+f.hot,'mono')}</div>
+      <div class="row">${P(f.cat,'ok')}</div>
+      <div class="notes"><b>结构：</b>${esc(f.structure)}</div>
+      <p class="muted"><b>必填变量：</b>${esc(f.vars)}</p>
+      <p class="muted"><b>避坑：</b>${esc(f.pitfall)}</p>
+      <div class="tools">${B('useFormula:'+f.id,'带入工作台','primary','next')}${B('cpFormula:'+f.id,'复制结构','small','paper')}</div>
+    </article>`).join('')}</div>
+  </section>`;
+}
+
+function clipsView(){
+  return `<section class="folder stack">
+    <div class="bar"><div class="sec-h"><h2>我的灵感剪藏本</h2><em>${root.clips.length} 条</em></div>${B('addClip','手动剪藏灵感','primary','plus')}</div>
+    ${N('对齐超新星灵感剪藏本（SN_CLIPS）：浏览例文或阅读时一键保存金句/台词/梗点，随时填入直接脑洞。')}
+    ${root.clips.map((c,i)=>`<div class="panel stack">
+      <div class="bar"><div class="row">${P(c.kind)}${c.source?`<small>来源：${esc(c.source)}</small>`:''}<small>${esc(c.ts)}</small></div><div class="tools">${B('useClip:'+i,'带入脑洞','small soft','star')}${B('cpClip:'+i,'复制','small')}${B('delClip:'+i,'删除','small flat')}</div></div>
+      <div class="prose" style="font-size:15px">${esc(c.text)}</div>
+    </div>`).join('')||'<p class="muted">暂无剪藏。可在「导语工坊」右侧点击「剪藏此段」，或点击上方「手动剪藏灵感」。</p>'}
+  </section>`;
+}
+
+function promptsView(){
+  const slot=root.promptSlots.find(s=>s.id===selectedSlot)||root.promptSlots[0];
+  const groups=[...new Set(root.promptSlots.map(s=>s.group))];
+  return `<section class="stack">
+    ${N('这是专为你预留的「可替换提示词槽位中心」。所有槽位均与 UI 逻辑彻底解耦，默认只放结构占位，绝不写死或混入第三方版权提示词。你可以逐个替换为自己的 LangGPT / 业务提示词，并一键导出为 RC1 2.0 兼容的 dugao-config/1 JSON。')}
+    <div class="prompt-layout">
+      <section class="panel">
+        <div class="bar" style="margin-bottom:10px"><h3>12 个功能槽位</h3>${P(root.promptSlots.filter(s=>s.customized).length+' 已自定','ok')}</div>
+        ${groups.map(g=>`<div class="nav-t" style="padding-left:2px">${g}</div>`+root.promptSlots.filter(s=>s.group===g).map(s=>`<button type="button" class="slot-item ${s.id===slot.id?'on':''}" data-a="selSlot:${s.id}"><div class="bar" style="width:100%"><b style="font-size:13px">${esc(s.name)}</b><span class="pill ${s.customized?'ok':''}">${s.customized?'已替换':'占位'}</span></div><span class="mono">${esc(s.node)} · ${esc(s.kind)} · size=${s.size}</span></button>`).join('')).join('')}
+      </section>
+      <section class="folder stack">
+        <div class="bar"><div><div class="sec-h"><h2>${esc(slot.name)}</h2><em>node: ${esc(slot.node)}</em></div><small>${slot.customized?'当前版本：'+esc(slot.version)+'（'+esc(slot.updatedAt)+'）':'当前为占位模板，粘贴你的提示词后点击保存'}</small></div><div class="row">${B('resetSlot:'+slot.id,'恢复占位','small')}${B('previewSlot:'+slot.id,'预览变量渲染','small soft','eye')}</div></div>
+        <div><small>可用变量（点击复制到剪贴板）：</small><div class="row spaced">${slot.vars.map(v=>`<span class="var-chip" data-a="cpVar:${esc(v)}">${esc(v)}</span>`).join('')}</div></div>
+        <label><span>版本号标签</span><input data-slot="version" value="${esc(slot.version)}" placeholder="例如 v1.0-my-langgpt"></label>
+        <label><span>System Prompt（系统提示词）</span><textarea class="mono-edit" rows="6" data-slot="system">${esc(slot.system)}</textarea></label>
+        <label><span>User Prompt Template（用户消息模板）</span><textarea class="mono-edit" rows="6" data-slot="prompt">${esc(slot.prompt)}</textarea></label>
+        <div class="tools">${B('saveSlot','保存并记录版本','primary','check')}${B('exportPack','导出整包 JSON','soft','send')}${B('importPack','导入提示词包','small','upload')}</div>
+        ${slot.history.length?details('此槽位历史版本（'+slot.history.length+'）',slot.history.map((h,i)=>`<div class="panel block"><div class="bar"><b>${esc(h.version)}</b><small>${esc(h.savedAt)}</small>${B('loadSlotHist:'+i,'回滚到此版本','small')}</div><pre>${esc(h.system+'\n\n---\n\n'+h.prompt)}</pre></div>`).join('')):''}
+      </section>
+    </div>
+  </section>`;
+}
+
+const branches=[
+  ['倒转代价','让留下的人付款','姐姐替全镇寄信，弟弟逐渐被人遗忘。','好奇 → 惊惧','弟弟在合照里少了一只手'],
+  ['交换立场','把守门人改成亲人','母亲拦下每一封能证明女儿身份的信。','委屈 → 释然','母亲亲手封住了窗口'],
+  ['提前索赔','从一张账单写起','旧账每年增添一笔，收款人居然是我。','疑心 → 追查','欠条上的笔迹是我的']
+];
+const variants=[
+  ['失名回执','我在海边替人补寄旧信。','每递出一封信，就会有一个人忘了我。','今早我拆开最后一张回执，签收人是我妈。','她来柜台接我下班，却问我女儿去哪儿了。','亲情'],
+  ['退件人','母亲去世那天，我收到了一封退件。','信被退回一次，我就能听见她说一句真话。','我撕开信封，她让我把门反锁。','门外有人喊我的小名，声音跟她一模一样。','悬疑'],
+  ['灯塔夜班','姐姐守了十年的灯，忽然灭了。','值夜人可以拿一段记忆换十分钟亮光。','我把自己结婚那天交了出去。','灯亮时，丈夫站在十年前沉没的船头。','婚恋'],
+  ['第二本名册','我替镇上的人编家谱。','每添一个新名字，就得从旧册里划去一人。','爹叫我把新生的妹妹写进去。','我翻到最后一页，全家只剩我的名字还在。','家庭'],
+  ['借潮','爷爷给我留了半小时的退潮。','只要海水还没漫过脚背，我就能找他问一件事。','我问弟弟是怎么丢的。','他指指我身后的石头，那里刻着我的名字。','奇幻']
+];
+function split(){let first=selected()[0];if(!first)return [];let [t,g,,s,r]=first,parts=s.split(/[。！？\n]/).filter(Boolean);return [['一句话故事',t+' · '+r],['特殊设定',r],...dim.map((k,i)=>[k,[g,'原文开场 · '+parts[0],'叙述者与规则知情人','由反常现象追查代价','身份反转',r][i]]),['五段事件',Array.from({length:5},(_,i)=>(i+1)+'. '+(parts[i]||'素材未交代，待补')).join('\n')],['爆发点',parts.at(-1)],['篇末钩子与理由',parts.at(-1)+'。留下代价由谁承担的问题。']]}
+function makeCandidates(n){
+  let seed=p.mode===2?p.idea.slice(0,62):source(),offset=p.mode===0&&p.carry?p.di:p.mode===1?(p.picks.length-2):0;
+  return Array.from({length:n},(_,i)=>{
+    let [title,a,b,c,d,g]=variants[(i+offset)%5],dir=p.mode===0&&p.carry?p.dirs[p.di]:null;
+    let lead=(p.mode===2?seed+(/[。？！]$/.test(seed)?'':'。')+'\n':'')+[a,b,c,d].join('\n');
+    let rows=[['故事概括',a+c],['特殊设定',b],...dim.map((k,l)=>[k,[g,'退潮中的海镇','我与信件关联人',c,'规则代价',d][l]]),['核心公式',p.mode===0?p.formula:b+' → '+d],['背景','每晚只开放一刻钟的海边档案馆'],['人设关系',a+' 叙述者掌握选择权。'],['五段事件',[a,b,c,'代价落到身边人身上',d].map((x,k)=>(k+1)+'. '+x).join('\n')],['爆发点',c],['钩子',d],['创作输入',seed],['带入条件',dir?dir[0]+' · '+p.tags.map(t=>dim[t]).join('、'):p.mode===2?p.mood+' / '+p.hook:'未带入方向'],['作者要求',p.req||'无']];
+    return {title,lead,rows,rule:b,hook:d};
+  });
+}
+function makePlan(){
+  const seed=p.lead.split('\n').filter(Boolean).at(-1)||p.lead,lock=current()?.entries||[];
+  return [
+    '第1章｜开场承接与人物目标\n关键事件：承接导语中的“'+seed+'”。\n人物动作：主角主动核验第一条线索。\n冲突阻力：家人或关键证人拒绝提供完整信息。\n信息差：读者先看到异常，主角尚不知道原因。\n章末钩子：出现一份无法解释的记录。',
+    '第2章｜规则落地与第一次代价\n关键事件：用一次实际行动验证核心设定。\n人物动作：主角为取得证据承担明确代价。\n冲突阻力：对手利用规则边界阻止追查。\n信息差：主角只掌握局部证据，读者可形成另一种判断。\n章末钩子：证据指向一个意料之外的人。',
+    '第3章｜关系冲突与错误判断\n关键事件：主角与重要关系人正面冲突。\n人物动作：主角依据现有证据作出选择。\n冲突阻力：旧承诺与现实证据相互矛盾。\n信息差：隐藏'+(lock[3]||'关键证词')+'，不提前揭晓最终答案。\n章末钩子：有人试图销毁或替换证据。',
+    '第4章｜卡点前爆发与悬念封口\n关键事件：前面线索汇合，但只揭示局部真相。\n人物动作：主角拿到可验证的关键材料。\n冲突阻力：材料的来源仍有一处无法解释。\n信息差：保留'+(lock[4]||'最终证据')+'到卡点后兑现。\n章末钩子：主角发现材料背面还有一行新信息。'
+  ];
+}
+function empty(s,d='start',l='返回导语工坊'){return `<section class="folder stack block"><h2>${esc(s)}</h2><div>${B('go:'+d,l,'primary','next')}</div></section>`}
+function choose(){
+  let fav=root.savedPlans.length?details('方案收藏（'+root.savedPlans.length+' 个已收藏）',root.savedPlans.map((s,i)=>`<div class="panel spaced"><div class="bar"><b>${esc(s.title)}</b><div class="tools">${B('loadFav:'+i,'载入编辑','small soft')}${B('delFav:'+i,'删除','small flat')}</div></div><small class="muted">${esc(s.lead.slice(0,80))}…</small></div>`).join('')):'';
+  if(!p.cands.length)return fav+empty('还没有候选导语，先选素材或填写脑洞。');
+  let c=p.cands[p.pick];
+  return `<div class="bar block"><div class="row">${p.cands.map((o,i)=>B('pick:'+i,(i+1)+' · '+o.title,i===p.pick?'selected':'')).join('')}</div><div class="tools">${B('favCand','收藏当前方案','soft','bookmark')}${B('go:start','返回选材','flat')}</div></div>
+  ${fav}
+  <div class="grid block">
+    <section class="panel stack"><div class="bar"><div class="sec-h"><h2>${esc(c.title)}</h2><em>${p.pick+1} / ${p.cands.length}</em></div>${P('独立方案')}</div>${read(c.lead)}${details('独立迭代表 · 不带入正文',tbl(c.rows),true)}</section>
+    <section class="folder stack"><h2>编辑定稿</h2>${N('切换候选会保留各自草稿。满意后点击「确认导语」进入写前准备。')}${T('draft','定稿导语',p.draft,10,'prose')}<div class="bar"><small>${p.lead?'上次定稿已存档':'确认后进入写前准备'}</small>${B('finalize','确认导语','primary','next')}</div></section>
+  </div>`;
+}
+const current=()=>p.versions.find(v=>v.id===p.lock),style=()=>root.books[p.style]?.[0]||'未选择',candidate=()=>p.cands[p.pick];
+const rowsLock=v=>tbl(v.entries.map((s,i)=>[keys[i],s]));
+function suggest(){let c=candidate()||{rule:'未填规则'};return [c.rule,'我拒绝拿陌生人抵账，决定重新核对原始记录。','保管人要保住自己的家人，因此阻止我取走旧账。','保管人认得原笔迹，我只看到复印件。第四章末只见封套。','第三章埋下红线装订孔，第五章后才可公开原签名，第九章兑现。'].map((s,i)=>({s,origin:i===0&&p.lead.includes(s)?'原文摘录':'新增建议',ok:false}))}
+function changedLocks(){return !current()||!p.locks.every((z,i)=>z.ok&&z.s===current().entries[i])}
+function prep(){
+  if(!p.lead)return empty('请先在导语工坊确认或填写导语。','start','返回导语工坊');
+  return `<div class="grid block">
+    <section class="panel stack">
+      <div class="bar"><div class="sec-h"><h2>已确认导语</h2><em>$lead.text</em></div>${B('go:start','返回工坊','small')}</div>
+      ${read(p.lead)}<div class="line"></div>
+      ${T('thought','创作思路（可选）',p.thought,4)}
+      <label><span>文风参考（另选）</span><select data-f="style"><option value="-1">不使用参考</option>${root.books.map((v,i)=>`<option value="${i}" ${i===p.style?'selected':''}>${esc(v[0])}</option>`).join('')}</select></label>
+      ${p.style>=0?details('预览文风素材',read(root.books[p.style][3])):''}
+      ${details('篇幅目标 · 不计空白',`<div class="twos">${T('target1','前半最低字数',p.target1)}${T('target2','后半最低字数',p.target2)}</div>`)}
+      ${p.versions.length?details('历史锁版本',p.versions.map(v=>`<div class="spaced">${B('version:'+v.id,'载入 v'+v.id,'small')}${rowsLock(v)}</div>`).join('')):''}
+    </section>
+    <section class="folder stack">
+      <div class="bar"><div class="sec-h"><h2>五条逻辑锁</h2><em>locks</em></div>${P(p.lock?'已存 v'+p.lock:'待提取',p.lock?'ok':'')}</div>
+      ${N(root.strictGate?'当前为严格门禁：须全部勾选确认并保存后才可推进。':'当前为柔提醒模式：建议核对逻辑锁，不会因个别未勾选卡死创作流。',root.strictGate)}
+      <div class="tools">${B('job:locks',p.locks.length?'重新提取建议':'提取逻辑锁',p.locks.length?'soft':'primary','lock')}${B('go:prompts','替换提取提示词','small','code')}</div>
+      ${p.locks.map(({s,origin,ok},i)=>`<div class="qk-lock-card ${ok?'is-confirmed':''}"><div class="bar" style="margin-bottom:6px"><b>0${i+1} · ${keys[i]}</b><span class="qk-lock-badge ${ok?'ok':origin==='新增建议'?'warn':''}">${ok?'已确认':esc(origin)}</span></div><textarea rows="2" data-f="lock${i}">${esc(s)}</textarea><div class="spaced">${check('ok'+i,'我确认这条设定',ok)}</div></div>`).join('')}
+      ${p.locks.length?`<div class="tools">${B('confirmLock','保存锁版本','soft','lock')}${B('go:plan','进入卡前架构','primary','next',root.strictGate&&changedLocks())}</div><small id="lstatus">${changedLocks()?'有未确认内容，保存后可锁定版本。':'续写将使用 v'+p.lock}</small>`:''}
+    </section>
+  </div>`;
+}
+function planPage(){
+  if(!p.lead)return empty('请先在导语工坊确认或填写导语。','start','返回导语工坊');
+  const valid=planOK();
+  return `<section class="folder stack block">
+    <div class="bar"><div class="sec-h"><h2>卡点前剧情架构</h2><em>4 chapters</em></div>${P(valid?'已确认 · 锁 v'+p.planLock:'待作者确认',valid?'ok':'warn')}</div>
+    <div class="bar"><b>四章结构</b>${B('job:plan',p.plan.length?'重新生成架构':'生成卡前架构','primary','chart')}</div>
+    ${p.plan.map((s,i)=>`<label><span>第 ${i+1} 章 · 架构草案</span><textarea rows="6" data-f="plan${i}">${esc(s)}</textarea></label>`).join('')}
+    <div class="bar"><small>${valid?'当前架构与上游一致。':'逐章核对事件、冲突、信息差与章末钩子。'}</small>${B('confirmPlan','确认架构，进入卡前正文','primary','next',!p.plan.length)}</div>
+  </section>`;
+}
+const names=['开门以前','缺掉的那行','红线','封口','取件人','原件','借条背面','退回','最后一针','天亮以后'];
+const bodyTexts=['天快黑了，柜台上的铜铃才响。\n我认得站在门口的老人。小时候，他每周四来家里吃一顿面。\n他递来一张发黄的存根，示意我去核对借阅记录。','册子上从三十六号直接跳到了三十八号。\n我拿铅笔轻轻蹭过中间那道空白。纸薄得透光，有人把一整行字刮掉了。\n老人按住我的手，说我再刮下去，纸就破了。','我拿起账本对着灯看。书脊上有两排孔，新的那排走线很直，旧的那排歪歪扭扭，里面还挂着半寸红线。','老人从抽屉最深处取出一只牛皮纸封套。\n「你看完，可以不认这笔账。」\n他却迟迟不肯松手。\n潮水拍上窗沿，我把手指伸到了封口下面。','我拆开了封套。\n里面只有半页纸。下半截被人齐齐撕掉，剩下一栏，端端正正填着我的名字。','我请他把原件拿出来。他擦了一遍老花镜。\n「你要找的那个人，刚才还给我打过电话。」','纸背有一圈浅黄的油印。这张借条是在我家饭桌上写的。','我把退件单推了回去。老人终于把剩下那半页放到了桌上。','两片纸沿着红线的针孔合在了一起。原签名旁边还有一行小字。\n「等我长大了，换我来接她。」\n那是我自己写的。','天亮时，老人摘下了门牌。\n远处有人叫了一声我的小名。这一回我先应了她。'];
+function chapters(a,b){return names.slice(a,b).map((t,i)=>{let n=a+i,plan=p.plan[n]||'';return '第'+(n+1)+'章　'+t+'\n'+(n<4&&plan?'【架构依据】'+plan+'\n':'')+bodyTexts[n]})}
+function combined(back=false){return back?p.back.join('\n\n'):[p.lead,...p.front].join('\n\n')}
+function planSnapshot(){return {lead:p.lead,thought:p.thought,style:(p.style<0||!root.books[p.style])?null:root.books[p.style].slice(0,4),lock:p.lock}}
+function planOK(){return !!(p.planConfirmed&&p.plan.length===4)}
+function frontOK(){return !!(p.front.length===4&&p.frontText)}
+function backOK(){return !!(p.back.length===6&&p.backText)}
+function pub(){return p.frontText+'\n\n'+p.backText}
+const audit=(arr,stage)=>{let n=len(stage==='front'?combined():combined(true)),goal=Number(stage==='front'?p.target1:p.target2);return [[stage==='front'?'前半含导语':'后半正文',n+' 字 · '+(n>=goal?'达到目标':'低于目标 '+goal+' 字')],['章节完整',arr.every(s=>s.includes('\n'))?'已分章':'有空章'],['人工复核','主梗是否改变人物决定？卡点前公开了什么？']]};
+function writer(back){
+  let k=back?'back':'front',arr=p[k],idx=p[back?'bi':'fi'],v=current();
+  if(root.strictGate&&(!v||changedLocks()))return empty('严格门禁：请先保存并确认逻辑锁。','prep','核对设定');
+  if(root.strictGate&&!back&&!planOK())return empty('严格门禁：请先确认卡前架构。','plan','去确认架构');
+  if(root.strictGate&&back&&!frontOK())return empty('严格门禁：请先保存前四章。','front','检查前文');
+  let h=`<section class="panel stack block"><div class="bar"><div class="sec-h"><h2>${back?'前文交接':'写作输入'}</h2><em>${k}</em></div>${P(v?'锁 v'+v.id:'未锁版本',v?'ok':'warn')}</div>${back?T('after','续写要求（可选）',p.after,2):''}<div class="bar">${B('go:'+(back?'front':'prep'),back?'返回前文':'编辑写作输入')}${B('job:'+k,(arr.length?'重新生成':'生成')+(back?'第 5–10 章':'第 1–4 章'),'primary','star')}</div></section>`;
+  if(!arr.length)return h;
+  return h+`<section id="result" class="folder stack block"><div class="edit"><nav>${arr.map((s,i)=>B('ch:'+i,'第 '+(i+(back?5:1))+' 章 · '+len(s)+' 字','nav-root '+(i===idx?'on':''))).join('')}</nav><div class="stack">${T('chapter','第 '+(idx+(back?5:1))+' 章 · 可直接编辑',arr[idx],10,'prose')}<div class="bar"><small id="words">当前章 ${len(arr[idx])} 字</small>${B('savebody','保存并自检','soft','check')}</div></div></div><div id="audit">${tbl(audit(arr,k))}</div><div class="bar">${B('copy:'+k,back?'复制续写':'复制前文')}${B(back?'merge':'nextbody',back?'合并全稿':'保存并进入续写','primary','next')}</div></section>`;
+}
+function full(){
+  if(!p.total)return empty('尚未合并前后文。','back','查看续写');
+  return `<section class="folder stack block"><div class="bar"><div class="sec-h"><h2>全稿编辑</h2><em>book</em></div>${P(len(p.total)+' 字','mono')}</div>${T('total','全稿副本',p.total,15,'prose')}<div class="bar"><div class="tools">${B('savefull','存为版本')}${B('copy:total','复制全稿')}${B('export','导出 TXT','soft','send')}</div><div class="tools">${B('use:analysis','送正文拆解','primary','chart')}</div></div></section>`;
+}
+const axes=['关键事件','主线进度','核心冲突','剧情拉扯','伏笔预埋','信息差','情绪','章末钩子','揭示时点'];
+function analyse(s){let a=s.split(/(?=^第[零一二三四五六七八九十百0-9]+章)/mu).map(x=>x.trim()).filter(Boolean);return {selling:'核对开篇提出的代价是否在后文真正发生。',end:'先呈现反常，再补足选择依据。',chapters:a.map((x,i)=>{let l=x.split('\n').filter(Boolean),z=l.at(-1);return {name:l[0].slice(0,24),text:x,quote:z,rows:axes.map((t,j)=>[t,[l[1]||l[0],'第 '+(i+1)+'/'+a.length+' 段','核对核心冲突','核对阻拦与选择',/红线|针孔/.test(x)?'出现伏笔':'待核实','谁先知道真相？','对照首尾动作',z,/原签名/.test(x)?'出现揭示词':'未出现'][j]])}})}}
+function analysis(){
+  let r=p.report;
+  return `<section class="panel stack block"><div class="bar"><div class="sec-h"><h2>分析源文</h2><em>analysis</em></div>${B('fill','载入全稿','small soft','paper',!p.total)}</div>${T('src','粘贴正文（以“第X章”分章）',p.src,6)}<div class="bar"><small id="words">${len(p.src)} 字</small>${B('job:analysis','九维拆解','primary','chart')}</div></section>`+
+    (!r?'':`<section id="result" class="folder stack block"><div class="bar"><h2>卖点与逐章拆解</h2>${P(r.chapters.length+' 章','ok')}</div>${N(r.selling)}${r.chapters.map((ch,i)=>details(ch.name,read(ch.text)+tbl(ch.rows),i===0)).join('')}${B('job:tips','生成迭代建议','primary','star')}${p.tips?N(p.tips):''}</section>`);
+}
+function reviewWork(){
+  let k=p.page,w=p.work[k]||{src:''},det=k==='detect';
+  let modeBar=det?`<div class="row"><b>检测去痕流程：</b>${B('dm:detect-first','① 先检测再精准去痕（推荐）',p.detraceMode==='detect-first'?'soft':'small')}${B('dm:direct','② 直接全篇轻度去痕',p.detraceMode==='direct'?'soft':'small')}</div>`:'';
+  let items=w.items||[];
+  return `<section class="panel stack block"><div class="bar">${P(det?'外部检测需接入服务端 API':'对齐超新星审稿交互 · 本地模拟',det?'warn':'ok')}<div class="tools">${B('fill','载入全稿','small soft','paper',!p.total)}${B('go:prompts','编辑提示词','small','code')}</div></div>${modeBar}${T('toolsrc','本次输入副本',w.src,8,'prose')}<div class="bar"><small id="words">${len(w.src)} 字</small>${B('job:'+k,det?'检测需接后端':k==='review'?'开始全盘审稿':'预览精准去痕','primary','eye',det)}</div></section>`+
+    (!items.length?'':`<section id="result" class="folder stack block">
+      <div class="bar"><div class="sec-h"><h2>审稿/修改建议</h2><em>${items.length} 条</em></div><div class="tools">${B('rvAcceptAll','采纳全部可替换项','primary small','check')}${B('rvExport','导出审稿报告','small','send')}</div></div>
+      ${items.map((it,i)=>`<div class="panel stack"><div class="bar"><div class="row">${P(it.level,it.level==='高'?'warn':'ok')}<b>${esc(it.title)}</b>${it.status==='accepted'?P('已采纳','ok'):it.status==='skipped'?P('已跳过'):''}</div><div class="tools">${it.status==='pending'?`${B('rvAccept:'+i,'采纳','small soft','check')}${B('rvSkip:'+i,'跳过','small flat')}`:B('rvUndo:'+i,'撤销','small')}</div></div><small class="muted">${esc(it.reason)}</small><div class="twos"><div class="notes"><b>原句：</b>${esc(it.before)}</div><div class="notes" style="border-left-color:var(--teal)"><b>建议：</b>${esc(it.after)}</div></div></div>`).join('')}
+    </section>`);
+}
+
+const labels={split:'单篇拆表',dirs:'三个迭代方向',one:'生成一案',five:'生成五案',locks:'提取逻辑锁',plan:'卡点前架构',front:'卡点前正文生成',back:'卡点后续写',analysis:'正文九维拆解',tips:'迭代建议',review:'全盘审稿',polish:'精准去痕'};
+function inputs(k){let front={lead:p.lead,thought:p.thought,style:p.style<0?null:root.books[p.style].slice(0,4),lock:current(),limits:[p.target1,p.target2],plan:p.planText},books=selected().map(b=>({name:b[0],body:b[3]}));return ({split:{books},dirs:{books,formula:p.formula,table:p.anal},plan:{lead:p.lead,thought:p.thought,lock:current()},one:{entry:modes[p.mode],books:p.mode===2?[]:books,idea:p.idea,req:p.req,count:k==='one'?1:5},locks:{lead:p.lead},front,back:{...front,front:p.frontText,request:p.after},analysis:{source:p.src},tips:{source:p.src},review:{source:p.work.review?.src},polish:{source:p.work.polish?.src}})[k==='five'?'one':k]}
+function history(){return `<section class="folder stack block"><div class="bar"><div class="sec-h"><h2>${esc(p.name)}</h2><em>${project.jobs.length} 条记录</em></div>${B('checkpoint','保存快照','soft','plus')}</div>${project.jobs.map((j,i)=>`<div class="panel stack"><div class="bar"><div class="row"><b>${esc(j.title)}</b>${P(j.status,j.status==='成功'?'ok':'warn')}<small>${esc(j.time)}</small></div><div class="tools">${B('restore:'+i,'恢复副本','small')}${j.status!=='成功'?B('retry:'+i,'重试','small soft'):''}</div></div>${details('查看输入与输出',`<pre>${esc(JSON.stringify({input:j.input,output:j.output},null,2))}</pre>`)}</div>`).join('')||'<p class="muted">尚无任务记录。</p>'}</section>`}
+
+function settings(){
+  return `<section class="folder stack block">
+    <div class="bar"><div class="sec-h"><h2>统一 AI 配置档案（AICFG）</h2><em>${root.aiProfiles.length} 套</em></div>${B('addAI','新建一套','primary','plus')}</div>
+    ${N('仅保存连接元数据与密钥环境变量名（绝不存储明文密钥）。当前为离线预览，点击「测试连接」仅做本地校验演示。')}
+    ${root.aiProfiles.map((m,i)=>`<div class="panel stack"><div class="bar"><div class="row"><b>${esc(m.name)}</b>${m.id===root.activeProfileId?P('当前使用','ok'):''}</div><div class="tools">${B('useAI:'+m.id,'设为当前','small soft')}${B('testAI:'+m.id,'测试连接','small')}</div></div><div class="twos"><label><span>配置名称</span><input data-ai="${i}.name" value="${esc(m.name)}"></label><label><span>API Base URL</span><input data-ai="${i}.apiBase" value="${esc(m.apiBase)}" placeholder="兼容 OpenAI Chat Completions"></label></div><div class="twos"><label><span>模型 ID</span><input data-ai="${i}.modelId" value="${esc(m.modelId)}" placeholder="例如 gemini-2.5-pro"></label><label><span>密钥环境变量名</span><input data-ai="${i}.keyEnv" value="${esc(m.keyEnv)}" placeholder="例如 GEMINI_API_KEY"></label></div></div>`).join('')}
+    <div class="line"></div>
+    <h3>工作流门禁与 RC1 2.0 对接说明</h3>
+    <div class="row">${check('strictToggle','启用 RC1 严格门禁（关闭时为创作优先的柔提醒模式）',root.strictGate)}${check('fail','下一次模拟失败（用于测试历史恢复）',p.fail)}</div>
+    ${details('dugao/v2.0-rc1 接口与功能归属对照表',tbl([
+      ['前端直接可用','例文库搜索/导入、⌘K 指令面板、写作流程（写前准备/架构/卡前/卡后/全稿）、正文拆解、可替换提示词槽位与 dugao-config/1 导出导入'],
+      ['需接 RC1 后端','POST /api/home, /new, /open, /pack, /asset, /config, /draft, /confirm, /rebase, /prepare, /start (202), /cancel, /adopt, /revision, /history, /recover'],
+      ['需接第三方服务','真实 AI 检测与精准去痕评分（原站走朱雀/服务端 API）'],
+      ['修复旧交接包痛点','① 取消过度硬门禁（默认柔提醒，解决 19% 低通过率）② 提示词从 62 个备份文件收拢为 12 个独立热插拔槽位 ③ 不再强耦合大单体 server.py']
+    ]),true)}
+  </section>`;
+}
+
+function local(k){
+  let a=inputs(k);
+  switch(k){
+    case'split':return split();case'dirs':return copy(branches);case'one':case'five':return makeCandidates(a.count);
+    case'locks':return suggest();case'plan':return makePlan();case'front':return chapters(0,4);case'back':return chapters(4,10);
+    case'analysis':return analyse(p.src);case'tips':return '建议核对开篇代价与第 5 章回收动作是否前后一致。';
+    case'review':case'polish':{
+      let src=a.source||'',lines=src.split('\n').filter(Boolean),first=lines[0]||'示例首句';
+      return [
+        {level:'高',title:k==='review'?'首句动作强化':'清理冗余连接词',reason:'建议让人物直接做动作，减少抽象说明。',before:first,after:first.includes('突然')?first.replace('突然',''):first.replace(/。$/,'。我伸手按住了封口。'),status:'pending'},
+        {level:'中',title:'节奏断句检查',reason:'可适当拆成短句以增强竖屏阅读感。',before:lines[1]||first,after:(lines[1]||first),status:'pending'}
+      ];
+    }
+  }
+}
+const views={start,prep,plan:planPage,front:()=>writer(false),back:()=>writer(true),full,analysis,prompts:promptsView,history,settings};
+function remember(j){project.jobs.unshift(j);project.jobs.length=Math.min(project.jobs.length,35);save()}
+function stamp(title,output){remember({title,time:new Date().toLocaleString(),status:'成功',input:{page:p.page},output,state:copy(p)})}
+function resetBody(){Object.assign(p,{plan:[],planText:'',planConfirmed:false,front:[],back:[],frontText:'',backText:'',total:''})}
+function put(k,r){let dest=p.page;switch(k){case'split':p.anal=r;p.formula=r[1][1]+' → 触发选择 → '+r.at(-2)[1];p.dirs=[];break;case'dirs':p.dirs=r;p.di=0;break;case'one':case'five':p.cands=r;p.pick=0;p.draft=r[0].lead;p.lead=r[0].lead;dest='prep';break;case'locks':p.locks=r.map(z=>({s:z.s,origin:p.lead.includes(z.s)?'原文摘录':'新增建议',ok:false}));break;case'plan':p.plan=r;p.planText=r.join('\n\n');p.planConfirmed=false;dest='plan';break;case'front':p.front=r;p.fi=0;p.frontText=combined();break;case'back':p.back=r;p.bi=0;p.backText=combined(true);break;case'analysis':p.report=r;p.analyzed=p.src;break;case'tips':p.tips=r;break;case'review':case'polish':p.work[k]={src:p.work[k].src,items:r};break}p.page=dest}
+async function run(k){
+  if(active||!labels[k])return;
+  if(k==='split'&&!selected().length)return tip('请先上传并选择 1 篇例文。');
+  if(['one','five'].includes(k)&&p.mode===1&&selected().length<2)return tip('叠梗请先上传并选择 2–5 篇例文。');
+  if(['one','five'].includes(k)&&p.mode===2&&!p.idea.trim())return tip('请先填写一句话脑洞。');
+  if(k==='analysis'&&!p.src.trim())return tip('请先载入或粘贴正文。');
+  if(['review','polish'].includes(k)&&!p.work[k]?.src?.trim())return tip('请先载入或粘贴文本。');
+  let fail=p.fail;p.fail=false;
+  let j={title:labels[k],k,status:'运行中',time:new Date().toLocaleString(),input:copy(inputs(k)),state:copy(p)};
+  active=j;remember(j);popup(j.title,N('本地模拟执行中（提示词槽位已绑定，接入 RC1 后发送真实请求）。')+'<div class="hint"></div>'+B('stop','取消'));
+  try{await new Promise(r=>setTimeout(r,500));if(active!==j)return;if(fail)throw Error('模拟失败：输入已保留。');let r=local(k);put(k,r);j.output=copy(r);j.status='成功';j.state=copy(p);active=null;go(p.page);tip(j.title+'完成')}
+  catch(e){active=null;j.status='失败';save();popup('任务未完成',N(e.message,true)+B('go:history','查看历史','primary'))}
+}
+function stop(){if(active){active.status='已取消';active=null;save()}modal.close()}
+function create(s){root.list.push({state:s,jobs:[]});root.selected=root.list.length-1;project=root.list[root.selected];p=project.state;go('start')}
+async function toClip(s){try{await navigator.clipboard.writeText(s);tip('已复制')}catch{popup('手动复制',T('cp','Ctrl/⌘+C 复制',s,8))}}
+function downloadFile(name,content,type='text/plain;charset=utf-8'){let u=URL.createObjectURL(new Blob([content],{type}));let a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),2500)}
+function exportPromptPack(){
+  let nodes={};
+  for(const s of root.promptSlots)nodes[s.node]={system:s.system,prompt:s.prompt,kind:s.kind,size:s.size,version:s.version};
+  downloadFile('dugao-config-pack.json',JSON.stringify({format:'dugao-config/1',entry:'single',exportedAt:new Date().toISOString(),nodes},null,2),'application/json');
+  tip('已导出 dugao-config/1 提示词包');
+}
+function renderSlotPreview(slot){
+  const map={
+    '{{input.例文}}':selected()[0]?.[3]||'（示例例文）',
+    '{{input.公式}}':p.formula||'规则代价 → 身份错位',
+    '{{input.导语}}':p.lead||'（示例导语）',
+    '{{input.逻辑锁}}':current()?.entries?.join('\n')||'（示例逻辑锁）',
+    '{{size}}':String(slot.size),'{{knowledge}}':'（未关联本地知识库）'
+  };
+  let out=slot.prompt;for(const [k,v] of Object.entries(map))out=out.replaceAll(k,v);
+  popup('渲染预览 · '+slot.name,`<h3>System</h3><pre>${esc(slot.system)}</pre><h3>User（变量替换后）</h3><pre>${esc(out)}</pre>`);
+}
+
+function click(a){
+  let idx=a.indexOf(':'),cmd=idx<0?a:a.slice(0,idx),v=idx<0?'':a.slice(idx+1),i=Number(v);
+  switch(cmd){
+        case'toggleGate':root.strictGate=!root.strictGate;tip(root.strictGate?'已切换为 RC1 严格门禁':'已切换为柔提醒模式');break;
+    case'side':document.body.classList.toggle('open');return;
+    case'close':case'stop':stop();return;
+    case'go':return go(v);
+    case'projects':return popup('我的项目',root.list.map((x,i)=>B('switch:'+i,x.state.name,'card '+(i===root.selected?'sel':''))).join('')+B('new','新建项目','primary','plus'));
+    case'new':return popup('新建项目',T('project','项目名','未命名短篇 '+(root.list.length+1))+B('create','创建','primary'));
+    case'create':{let nm=modal.querySelector('[data-f="project"]').value.trim();if(nm)create(blank(nm.slice(0,48)));return}
+    case'switch':root.selected=i;project=root.list[i];p=project.state;return go(p.page==='history'?'start':p.page);
+    case'uploadRef':$('#file-ref').click();return;
+    case'importPack':$('#file-pack').click();return;
+    case'exportPack':return exportPromptPack();
+    case'add':return popup('添加例文',T('bt','标题')+T('bk','题材','自选素材')+T('bb','正文','',6)+T('br','核心设定（可选）')+B('insertBook','添加到例文库','primary'));
+    case'insertBook':{let t=modal.querySelector('[data-f="bt"]').value.trim(),b=modal.querySelector('[data-f="bb"]').value.trim();if(!t||!b)return;root.books.push([t,modal.querySelector('[data-f="bk"]').value.trim(),'自选',b,modal.querySelector('[data-f="br"]').value.trim()]);modal.close();p.picks=[root.books.length-1];p.peek=root.books.length-1;break}
+    case'mode':p.mode=i;p.picks=(p.peek>=0&&root.books[p.peek])?[p.peek]:[];p.anal=null;p.dirs=[];break;
+    case'lenTier':p.lenTier=i;break;
+    case'book':if(p.mode===1){p.picks=p.picks.includes(i)?p.picks.filter(x=>x!==i):p.picks.length<5?[...p.picks,i]:p.picks}else p.picks=[i];p.peek=i;p.anal=null;p.dirs=[];break;
+    case'_removed_clipPeek':{let z=root.books[p.peek];if(z){root.clips.unshift({id:'c'+Date.now(),kind:'例文片段',text:z[3],source:z[0],ts:new Date().toLocaleDateString()});tip('已保存到灵感剪藏本')}break}
+    case'delBook':{if(i>=0&&i<root.books.length){root.books.splice(i,1);p.picks=p.picks.filter(x=>x!==i).map(x=>x>i?x-1:x);p.peek=root.books.length?Math.min(i,root.books.length-1):-1;p.anal=null;p.dirs=[];tip('已从例文库删除')}break}
+    case'flCat':flCat=v;break;
+    case'addFormula':return popup('新增公式',T('ft','公式名称')+T('fc','分类','悬疑 / 情感')+T('fs','结构模板','',3)+T('fv','必填变量')+T('fp','避坑提示','',2)+B('insertFormula','保存公式','primary'));
+    case'insertFormula':{let t=modal.querySelector('[data-f="ft"]').value.trim();if(!t)return;root.formulas.unshift({id:'f'+Date.now(),title:t,cat:modal.querySelector('[data-f="fc"]').value.trim()||'自定义',hot:80,structure:modal.querySelector('[data-f="fs"]').value.trim(),vars:modal.querySelector('[data-f="fv"]').value.trim(),pitfall:modal.querySelector('[data-f="fp"]').value.trim()});modal.close();tip('已添加公式');break}
+    case'useFormula':{let f=root.formulas.find(x=>x.id===v);if(f){p.formula=f.structure;p.req=(p.req?p.req+'\n':'')+'套用公式：'+f.title+'（'+f.structure+'）';p.mode=2;go('start');tip('已带入导语工坊')}return}
+    case'cpFormula':{let f=root.formulas.find(x=>x.id===v);if(f)toClip(f.structure);return}
+    case'addClip':return popup('手动剪藏灵感',T('ck','分类','梗点')+T('ct','内容','',5)+T('cs','来源（可选）')+B('insertClip','保存剪藏','primary'));
+    case'insertClip':{let t=modal.querySelector('[data-f="ct"]').value.trim();if(!t)return;root.clips.unshift({id:'c'+Date.now(),kind:modal.querySelector('[data-f="ck"]').value.trim()||'灵感',text:t,source:modal.querySelector('[data-f="cs"]').value.trim(),ts:new Date().toLocaleDateString()});modal.close();tip('已剪藏');break}
+    case'useClip':{let c=root.clips[i];if(c){p.idea=(p.idea?p.idea+'\n':'')+c.text;p.mode=2;go('start');tip('已带入直接脑洞')}return}
+    case'cpClip':return toClip(root.clips[i]?.text||'');
+    case'delClip':root.clips.splice(i,1);break;
+    case'selSlot':selectedSlot=v;break;
+    case'cpVar':return toClip(v);
+    case'previewSlot':{let s=root.promptSlots.find(x=>x.id===v);if(s)renderSlotPreview(s);return}
+    case'saveSlot':{let s=root.promptSlots.find(x=>x.id===selectedSlot);if(s){s.customized=true;s.updatedAt=new Date().toLocaleString();s.history.unshift({version:s.version||'自定义',system:s.system,prompt:s.prompt,savedAt:s.updatedAt});s.history.length=Math.min(s.history.length,10);tip('提示词槽位已保存')}break}
+    case'loadSlotHist':{let s=root.promptSlots.find(x=>x.id===selectedSlot),h=s?.history[i];if(h){s.version=h.version;s.system=h.system;s.prompt=h.prompt;tip('已回滚历史版本')}break}
+    case'resetSlot':{let s=root.promptSlots.find(x=>x.id===v),d=defaultPromptSlots.find(x=>x.id===v);if(s&&d){Object.assign(s,{system:d.system,prompt:d.prompt,customized:false,version:'默认占位',updatedAt:''});tip('已恢复占位模板')}break}
+    case'job':return run(v);
+    case'dir':p.di=i;break;
+    case'pick':candidate().draft=p.draft;p.pick=i;p.draft=candidate().draft??candidate().lead;break;
+    case'_removed_favCand':{let c=candidate();if(c){root.savedPlans.unshift({title:c.title,lead:c.lead,ts:new Date().toLocaleString()});tip('已加入方案收藏')}break}
+    case'loadFav':{let s=root.savedPlans[i];if(s){p.draft=s.lead;tip('已载入定稿编辑框')}break}
+    case'delFav':root.savedPlans.splice(i,1);break;
+    case'finalize':if(!p.draft.trim())return tip('导语不能为空');p.lead=p.draft;stamp('导语定稿',p.lead);return go('prep');
+    case'version':p.locks=p.versions.find(x=>x.id===i).entries.map(s=>({s,origin:'历史版本',ok:false}));break;
+    case'confirmLock':p.lock=p.versions.length+1;p.versions.push({id:p.lock,entries:p.locks.map(z=>z.s)});tip('已保存锁 v'+p.lock);break;
+    case'confirmPlan':p.planText=p.plan.join('\n\n');p.planLock=p.lock;p.planConfirmed=true;return go('front');
+    case'ch':p[p.page==='back'?'bi':'fi']=i;break;
+    case'savebody':if(p.page==='back')p.backText=combined(true);else p.frontText=combined();tip('已保存');break;
+    case'nextbody':p.frontText=combined();return go('back');
+    case'merge':p.total=pub();return go('full');
+    case'copy':return toClip(v==='front'?combined():v==='back'?combined(true):p[v]);
+    case'export':return downloadFile(p.name+'-全稿.txt',p.total);
+    case'savefull':stamp('全稿修订',p.total);tip('已存档');break;
+    case'fill':case'use':{let k=v||p.page;if(k==='analysis')p.src=p.total;else p.work[k]={src:p.total};return go(k)}
+    case'dm':p.detraceMode=v;break;
+    case'rvAccept':{let w=p.work[p.page],it=w?.items?.[i];if(it&&it.status==='pending'){it.status='accepted';w.src=w.src.replace(it.before,()=>it.after);tip('已采纳替换')}break}
+    case'rvSkip':{let it=p.work[p.page]?.items?.[i];if(it)it.status='skipped';break}
+    case'rvUndo':{let w=p.work[p.page],it=w?.items?.[i];if(it){if(it.status==='accepted')w.src=w.src.replace(it.after,()=>it.before);it.status='pending'}break}
+    case'rvAcceptAll':{let w=p.work[p.page];if(w?.items){for(const it of w.items)if(it.status==='pending'){it.status='accepted';w.src=w.src.replace(it.before,()=>it.after)}tip('已采纳全部可替换项')}break}
+    case'rvExport':{let items=p.work[p.page]?.items||[];downloadFile(p.name+'-审稿报告.txt',items.map((x,i)=>`${i+1}. [${x.level}] ${x.title}\n原因：${x.reason}\n原句：${x.before}\n建议：${x.after}`).join('\n\n'));break}
+    case'addAI':root.aiProfiles.push({id:'ai_'+Date.now(),name:'新模型档案 '+(root.aiProfiles.length+1),provider:'openai-compatible',apiBase:'',modelId:'',keyEnv:'',enabled:true});break;
+    case'useAI':root.activeProfileId=v;tip('已切换当前模型档案');break;
+    case'testAI':{let m=root.aiProfiles.find(x=>x.id===v);tip(m?.apiBase?'离线预览：配置字段完整（需接 RC1 后端发起真实连通测试）':'请先填写 API Base URL 与模型 ID');return}
+    case'checkpoint':stamp('手动快照',p.page);break;
+    case'restore':{let j=project.jobs[i];let s=copy(j.state);s.name+=' · 副本';create(s);return}
+    case'retry':{let j=project.jobs[i];return run(j.k)}
+  }
+  draw();
+}
+
+document.addEventListener('click',e=>{let b=e.target.closest('[data-a]');if(b&&!b.disabled)click(b.dataset.a)});
+modal.addEventListener('cancel',e=>{e.preventDefault();stop()});
+document.addEventListener('input',e=>{
+  let x=e.target;
+  if(x.dataset.slot){let s=root.promptSlots.find(z=>z.id===selectedSlot);if(s){s[x.dataset.slot]=x.value;save()}return}
+  if(x.dataset.ai){let [idx,field]=x.dataset.ai.split('.');if(root.aiProfiles[+idx]){root.aiProfiles[+idx][field]=x.value;save()}return}
+  let k=x.dataset.f;if(!k||modal.contains(x))return;
+  let v=x.value,i=+k.at(-1),refresh=false;
+  if(k==='strictToggle'){root.strictGate=x.checked;refresh=true}
+  else if(k.startsWith('tag'))p.tags=x.checked?[...p.tags,i]:p.tags.filter(t=>t!==i);
+  else if(/^lock\d$/.test(k)){Object.assign(p.locks[i],{s:v,origin:'作者修改',ok:false})}
+  else if(/^ok\d$/.test(k)){p.locks[i].ok=x.checked;refresh=true}
+  else if(/^plan\d$/.test(k)){p.plan[i]=v;p.planConfirmed=false}
+  else if(k==='chapter'){p[p.page][p.page==='back'?p.bi:p.fi]=v;$('#audit').innerHTML=tbl(audit(p[p.page],p.page))}
+  else if(k==='toolsrc'){let w=p.work[p.page]??={};w.src=v}
+  else if(k==='src'){p.src=v}
+  else if(k==='style'){p.style=+v;refresh=true}
+  else if(k==='carry'||k==='fail'){p[k]=x.checked;refresh=true}
+  else if(Object.hasOwn(p,k))p[k]=v;
+  if(['src','toolsrc','chapter','total'].includes(k)&&$('#words'))$('#words').textContent=len(v)+' 字';
+  save();if(refresh)draw();
+});
+$('#file-ref').addEventListener('change',e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{root.books.push([f.name.replace(/\.(txt|md)$/i,''),'导入素材','本地导入',String(r.result||''),'']);p.picks=[root.books.length-1];p.peek=root.books.length-1;p.page='start';draw();tip('已导入例文：'+f.name)};
+  r.readAsText(f,'utf-8');e.target.value='';
+});
+$('#file-pack').addEventListener('change',e=>{
+  const f=e.target.files?.[0];if(!f)return;
+  const r=new FileReader();r.onload=()=>{
+    try{
+      const j=JSON.parse(String(r.result||''));
+      if(!j.nodes)throw Error('缺少 nodes 字段');
+      let n=0;
+      for(const [k,patch] of Object.entries(j.nodes)){
+        const s=root.promptSlots.find(x=>x.node===k||x.id===k);
+        if(s){if(typeof patch.system==='string')s.system=patch.system;if(typeof patch.prompt==='string')s.prompt=patch.prompt;if(patch.version)s.version=patch.version;s.customized=true;s.updatedAt=new Date().toLocaleString();n++}
+      }
+      draw();tip(`已导入并更新 ${n} 个提示词槽位`);
+    }catch(err){tip('导入失败：'+err.message)}
+  };
+  r.readAsText(f,'utf-8');e.target.value='';
+});
+function boot(){
+  try{
+    init();
+    draw();
+  }catch(err){
+    var m=document.getElementById('main')||document.body;
+    if(m)m.innerHTML='<div style="padding:24px;font-family:sans-serif;color:#8C2D19;background:#FFF4DF;border-left:4px solid #D93829;margin:20px;border-radius:8px"><h3>页面初始化遇到问题</h3><pre style="white-space:pre-wrap;font-size:12px">'+String(err&&err.stack||err)+'</pre><button onclick="try{localStorage.removeItem(key)}catch{};location.reload()" style="margin-top:10px;padding:6px 14px;cursor:pointer">清空本地缓存并重载</button></div>';
+  }
+}
+if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',boot);}else{boot();}
+</script>
+</body>
+</html>
